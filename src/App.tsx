@@ -1,0 +1,1326 @@
+'use client';
+
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { useUser } from '@/lib/auth';
+import { SignInForm, SignUpForm } from '@/components/auth-forms';
+import {
+  ArrowLeft,
+  ArrowUp,
+  ChevronDown,
+  Check,
+  ClipboardList,
+  ExternalLink,
+  Globe,
+  Heart,
+  Info,
+  Mail,
+  MapPin,
+  Search,
+  Share2,
+  Star,
+  ThumbsDown,
+  ThumbsUp,
+  X,
+} from 'lucide-react';
+import { ErrorBoundary } from '@/components/error-boundary';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Toaster } from '@/components/ui/toaster';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { HomeHeader } from '@/components/home-header';
+import { ProducerWhatsAppShare } from '@/components/producer-whatsapp-share';
+import { trackShare } from '@/lib/usage-tracking';
+import { useResultExposures } from '@/hooks/use-result-exposures';
+import { sharingFooter } from '@/lib/sharing-footer';
+import { IntroGuide } from '@/components/intro-guide';
+import { AnalyticsConsentBanner } from '@/components/analytics-consent';
+import { PwaInstallPrompt } from '@/components/pwa-install-prompt';
+import { useAnalyticsConsent } from '@/hooks/use-analytics-consent';
+import { useSearchQueryAnalytics } from '@/hooks/use-search-query-analytics';
+import { useSearchViewport } from '@/hooks/use-search-viewport';
+import dataset from '@/data/fivi-data.json';
+import { matchingWinesFirst, normalizeWineQuery, wineMatchesQuery } from '@/lib/wine-search';
+import { hasSubmittedFeedback, markFeedbackSubmitted } from '@/lib/feedback-preference';
+import { sendJourneyEvent, setJourneySearchContext } from '@/lib/journey-tracking';
+import { FairSurvey } from '@/components/fair-survey';
+import { usePersonalSync } from '@/hooks/use-personal-sync';
+import { ProfileSyncPanel } from '@/components/profile-sync-panel';
+import { PersonalAccountMenu } from '@/components/personal-account-menu';
+import { hasSeenIntroGuide, markIntroGuideSeen } from '@/lib/intro-preference';
+import NotFound from '@/views/not-found';
+import { Link, Redirect, useLocation } from '@/lib/router';
+
+type Producer = {
+  region: string;
+  province: string;
+  city: string;
+  name: string;
+  pavilion: string;
+  aisle: string;
+  stand: string;
+  site: string;
+  wineCount: string;
+};
+
+type WineRecord = {
+  region: string;
+  province: string;
+  city: string;
+  producer: string;
+  name: string;
+  vintage: string;
+  appellation: string;
+  classification: string;
+  type: string;
+  grapes: string;
+  pavilion: string;
+  aisle: string;
+  stand: string;
+  url: string;
+};
+
+type ProducerResult = {
+  producer: Producer;
+  wines: WineRecord[];
+  allWines: WineRecord[];
+  totalWineCount: number;
+};
+
+type PersonalState = {
+  visited: string[];
+  favorites: string[];
+  tasted: string[];
+  tastedRatings: Record<string, number>;
+  producerRatings: Record<string, number>;
+};
+
+type StorageStatus = 'ready' | 'unavailable' | 'invalid';
+type PersonalStore = { state: PersonalState; status: StorageStatus };
+
+const producers = dataset.producers as Producer[];
+const wines = dataset.wines as WineRecord[];
+const developerEmail = 'an.mindmash@gmail.com';
+const personalStorageKey = 'fivi-personal-list-v1';
+const basePath = '';
+
+const feedbackNotUsefulMailto = () => {
+  const vote = 'No, non mi è stata utile';
+  const subject = 'Feedback Guida ai Vignaioli in Fiera: non utile';
+  const body = `Ciao,\n\n${vote}.\n\nVorrei aggiungere: `;
+  return `mailto:${developerEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+};
+
+const normalizeText = (value: string | undefined) =>
+  (value ?? '')
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .replace(/[’‘`´]/g, "'")
+    .toLocaleLowerCase('it-IT');
+
+const alphabeticalSortValue = (value: string) => value.trim().replace(/^[^\p{L}\p{N}]+/u, '');
+const compareAlphabetically = (left: string, right: string) =>
+  alphabeticalSortValue(left).localeCompare(alphabeticalSortValue(right), 'it-IT', { sensitivity: 'base' });
+
+const producerKey = (value: { name?: string; producer?: string }) =>
+  normalizeText(value.producer ?? value.name);
+const producerDirectory = new Map(producers.map((producer) => [producerKey(producer), producer]));
+
+const wineKey = (wine: WineRecord) =>
+  [
+    producerKey(wine),
+    normalizeText(wine.name),
+    normalizeText(wine.vintage),
+    normalizeText(`${wine.appellation}|${wine.type}`),
+  ].join('|');
+
+const stableId = (value: string) =>
+  normalizeText(value).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80) || 'item';
+
+type RatingAction = 'rating-1' | 'rating-2' | 'rating-3' | 'rating-4' | 'rating-5';
+const ratingAction = (rating: number): RatingAction => {
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw new Error('Rating must be from 1 to 5');
+  return `rating-${rating}` as RatingAction;
+};
+
+const analyticsEntityId = (value: string) => {
+  const normalized = normalizeText(value);
+  let hash = 2166136261;
+  for (let index = 0; index < normalized.length; index += 1) {
+    hash = Math.imul(hash ^ normalized.charCodeAt(index), 16777619);
+  }
+  const suffix = (hash >>> 0).toString(36);
+  const slug = normalized.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'entity';
+  return `${slug.slice(0, 79 - suffix.length)}-${suffix}`;
+};
+
+const emptyPersonalState = (): PersonalState => ({
+  visited: [],
+  favorites: [],
+  tasted: [],
+  tastedRatings: {},
+  producerRatings: {},
+});
+
+const createTastedWinesWhatsAppUrl = (records: WineRecord[], ratings: Record<string, number>) => {
+  const entries = records.map((wine, index) => {
+    const details = [
+      wine.producer,
+      wine.vintage ? `Annata ${wine.vintage}` : '',
+      wine.appellation || wine.type,
+      ratings[wineKey(wine)] ? `${ratings[wineKey(wine)]}/5 stelle` : '',
+    ].filter(Boolean);
+    return `${index + 1}. ${wine.name}\n   ${details.join(' · ')}`;
+  });
+  const message = [
+    '🍷 I miei vini assaggiati',
+    '',
+    ...entries,
+    '',
+    sharingFooter,
+  ].join('\n');
+  return `https://wa.me/?text=${encodeURIComponent(message)}`;
+};
+
+const loadPersonalStore = (): PersonalStore => {
+  if (typeof window === 'undefined') return { state: emptyPersonalState(), status: 'unavailable' };
+  let raw: string | null;
+  try {
+    raw = window.localStorage.getItem(personalStorageKey);
+  } catch {
+    return { state: emptyPersonalState(), status: 'unavailable' };
+  }
+  if (!raw) return { state: emptyPersonalState(), status: 'ready' };
+
+  let parsed: Partial<PersonalState> | null;
+  try {
+    parsed = JSON.parse(raw) as Partial<PersonalState> | null;
+  } catch {
+    return { state: emptyPersonalState(), status: 'invalid' };
+  }
+  if (
+    !parsed
+    || !Array.isArray(parsed.visited)
+    || !Array.isArray(parsed.favorites)
+    || !Array.isArray(parsed.tasted)
+  ) {
+    return { state: emptyPersonalState(), status: 'invalid' };
+  }
+  const visited = parsed.visited.filter((value): value is string => typeof value === 'string');
+  const favorites = parsed.favorites.filter((value): value is string => typeof value === 'string');
+  const tasted = parsed.tasted.filter((value): value is string => typeof value === 'string');
+  const parsedRatings = parsed.tastedRatings;
+  const parsedProducerRatings = parsed.producerRatings;
+  return {
+    state: {
+      visited,
+      favorites,
+      tasted,
+      tastedRatings: parsedRatings
+        && typeof parsedRatings === 'object'
+        && !Array.isArray(parsedRatings)
+        ? Object.fromEntries(
+          Object.entries(parsedRatings).filter(([key, rating]) =>
+            tasted.includes(key)
+            && Number.isInteger(rating)
+            && rating >= 1
+            && rating <= 5,
+          ),
+        )
+        : {},
+      producerRatings: parsedProducerRatings
+        && typeof parsedProducerRatings === 'object'
+        && !Array.isArray(parsedProducerRatings)
+        ? Object.fromEntries(
+          Object.entries(parsedProducerRatings).filter(([key, rating]) =>
+            producerDirectory.has(key)
+            && Number.isInteger(rating)
+            && rating >= 1
+            && rating <= 5,
+          ),
+        )
+        : {},
+    },
+    status: 'ready',
+  };
+};
+
+function Home() {
+  const { isSignedIn } = useUser();
+  const [location, setLocation] = useLocation();
+  const showPersonalList = location === '/la-mia-fiera';
+  const showProfile = location === '/profilo';
+  const registrationComplete = location === '/registrazione-completata';
+  const [query, setQuery] = useState('');
+  const [expandedProducerKey, setExpandedProducerKey] = useState<string | null>(null);
+  const personalSync = usePersonalSync(loadPersonalStore);
+  const personalStore = personalSync.store;
+  const personalStoreRef = personalSync.storeRef;
+  const [showBackToTop, setShowBackToTop] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [introOpen, setIntroOpen] = useState(() => !registrationComplete && !hasSeenIntroGuide());
+  const [showFeedbackPanel, setShowFeedbackPanel] = useState(() => !hasSubmittedFeedback());
+  const [feedbackDialog, setFeedbackDialog] = useState<'rating' | 'rating-thanks' | 'email-opt-in' | null>(null);
+  const [feedbackRating, setFeedbackRating] = useState<number | null>(null);
+  const [wineRatingTarget, setWineRatingTarget] = useState<WineRecord | null>(null);
+  const [surveyOpen, setSurveyOpen] = useState(false);
+  const analytics = useAnalyticsConsent();
+  const feedbackPanelVisible = showFeedbackPanel && analytics.consent === 'accepted';
+  const personal = personalStore.state;
+  const snapshotFingerprint = useRef('');
+  useEffect(() => {
+    if (analytics.consent !== 'accepted') { snapshotFingerprint.current = ''; return; }
+    const state = {
+      favorites: personal.favorites.map(analyticsEntityId),
+      visited: personal.visited.map(analyticsEntityId),
+      tasted: personal.tasted.map(analyticsEntityId),
+      producerRatings: Object.entries(personal.producerRatings).map(([key, rating]) => ({ entityId: analyticsEntityId(key), rating })),
+      wineRatings: Object.entries(personal.tastedRatings).map(([key, rating]) => ({ entityId: analyticsEntityId(key), rating })),
+    };
+    const fingerprint = JSON.stringify(state);
+    if (snapshotFingerprint.current === fingerprint) return;
+    snapshotFingerprint.current = fingerprint;
+    void sendJourneyEvent({ kind: 'state_snapshot', state });
+  }, [personal, analytics.consent]);
+  useEffect(() => { setJourneySearchContext(query); }, [query, analytics.consent]);
+
+  useEffect(() => {
+    const updateScrollState = () => setShowBackToTop(window.scrollY > 360);
+    updateScrollState();
+    window.addEventListener('scroll', updateScrollState, { passive: true });
+    return () => window.removeEventListener('scroll', updateScrollState);
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [showPersonalList]);
+
+  const updatePersonal = personalSync.update;
+
+  const togglePersonalValue = (
+    group: 'visited' | 'favorites' | 'tasted',
+    value: string,
+    metric: 'producer_visited' | 'producer_favorite' | 'wine_tasted',
+    label: string,
+    resultPosition?: number,
+  ) => {
+    if (!showPersonalList) recordTextSearch('result_action');
+    const currentValues = personalStoreRef.current.state[group];
+    const action = currentValues.includes(value) ? 'removed' : 'added';
+    updatePersonal((current) => {
+      const values = current[group];
+      if (group === 'tasted' && values.includes(value)) {
+        const tastedRatings = { ...current.tastedRatings };
+        delete tastedRatings[value];
+        return {
+          ...current,
+          tasted: values.filter((item) => item !== value),
+          tastedRatings,
+        };
+      }
+      return {
+        ...current,
+        [group]: values.includes(value) ? values.filter((item) => item !== value) : [...values, value],
+      };
+    });
+    analytics.track({
+      metric,
+      dimensionKey: stableId(value),
+      label: label.slice(0, 120),
+      action,
+      resultPosition,
+    }, analyticsEntityId(value));
+  };
+
+  const handleToggleTasted = (wine: WineRecord) => {
+    if (!showPersonalList) recordTextSearch('result_action');
+    const key = wineKey(wine);
+    if (personalStoreRef.current.state.tasted.includes(key)) {
+      togglePersonalValue('tasted', key, 'wine_tasted', wine.name);
+      return;
+    }
+    setWineRatingTarget(wine);
+  };
+
+  const saveWineRating = (rating: number) => {
+    const wine = wineRatingTarget;
+    if (!wine) return;
+    const key = wineKey(wine);
+    const alreadyTasted = personalStoreRef.current.state.tasted.includes(key);
+    updatePersonal((current) => ({
+      ...current,
+      tasted: current.tasted.includes(key) ? current.tasted : [...current.tasted, key],
+      tastedRatings: { ...current.tastedRatings, [key]: rating },
+    }));
+    if (!alreadyTasted) {
+      analytics.track({
+        metric: 'wine_tasted',
+        dimensionKey: stableId(key),
+        label: wine.name.slice(0, 120),
+        action: 'added',
+      }, analyticsEntityId(key));
+    }
+    analytics.track({
+      metric: 'wine_rating',
+      dimensionKey: analyticsEntityId(key),
+      label: `${wine.name} — ${wine.producer}`.slice(0, 120),
+      action: ratingAction(rating),
+    });
+    setWineRatingTarget(null);
+  };
+
+  const saveProducerRating = (producer: Producer, rating: number) => {
+    if (!showPersonalList) recordTextSearch('result_action');
+    const key = producerKey(producer);
+    if (personalStoreRef.current.state.producerRatings[key] === rating) return;
+    updatePersonal((current) => ({
+      ...current,
+      producerRatings: { ...current.producerRatings, [key]: rating },
+    }));
+    analytics.track({
+      metric: 'producer_rating',
+      dimensionKey: analyticsEntityId(key),
+      label: producer.name.slice(0, 120),
+      action: ratingAction(rating),
+    });
+  };
+
+  const wineIndex = useMemo(() => {
+    const index = new Map<string, WineRecord[]>();
+    wines.forEach((wine) => {
+      const key = producerKey(wine);
+      const current = index.get(key) ?? [];
+      current.push(wine);
+      index.set(key, current);
+    });
+    return index;
+  }, []);
+
+  const searchResults = useMemo(() => {
+    const normalized = normalizeWineQuery(query);
+    const hasSearch = normalized.length > 0;
+    const matchesWine = (wine: WineRecord) => wineMatchesQuery(wine, normalized);
+    const matchesProducerOrLocation = (producer: Producer) =>
+      [producer.name, producer.region, producer.province, producer.city]
+        .map(normalizeWineQuery)
+        .some((value) => value.includes(normalized));
+    const matchingWines = hasSearch ? wines.filter(matchesWine) : [];
+    const matchingWineProducerKeys = new Set(matchingWines.map(producerKey));
+    const matchedProducers = hasSearch
+      ? producers.filter((producer) =>
+        matchesProducerOrLocation(producer) || matchingWineProducerKeys.has(producerKey(producer)),
+      )
+      : [];
+
+    const resultGroups: ProducerResult[] = matchedProducers
+      .sort((a, b) => compareAlphabetically(a.name, b.name))
+      .map((producer) => {
+        const producerWines = wineIndex.get(producerKey(producer)) ?? [];
+        const relevantWines = matchesProducerOrLocation(producer)
+          ? producerWines
+          : producerWines.filter(matchesWine);
+        return { producer, wines: relevantWines, allWines: producerWines, totalWineCount: producerWines.length };
+      });
+
+    return {
+      groups: resultGroups,
+      wineCount: resultGroups.reduce((sum, group) => sum + group.wines.length, 0),
+      hasSearch,
+    };
+  }, [query, wineIndex]);
+
+  const exposureRoot = useResultExposures(
+    query, analytics.consent === 'accepted' && !showPersonalList && searchResults.hasSearch,
+    analytics.track,
+  );
+
+  const directlySearchedProducers = useMemo(() => {
+    const normalized = normalizeWineQuery(query);
+    if (normalized.length < 3) return [];
+    // Only the producer name counts here, never its region, location or wines.
+    return searchResults.groups
+      .filter(({ producer }) => normalizeWineQuery(producer.name).includes(normalized))
+      .map(({ producer }) => ({
+        dimensionKey: analyticsEntityId(producerKey(producer)),
+        label: producer.name.slice(0, 120),
+      }));
+  }, [query, searchResults.groups]);
+
+  const recordTextSearch = useSearchQueryAnalytics(
+    query, searchResults.groups.length,
+    analytics.consent === 'accepted' && !showPersonalList, analytics.track, directlySearchedProducers,
+  );
+
+  const handleQueryChange = (nextQuery: string) => {
+    setExpandedProducerKey(null);
+    setQuery(nextQuery);
+  };
+
+  const resetSearch = () => {
+    setExpandedProducerKey(null);
+    setQuery('');
+  };
+
+  const handleUsefulFeedback = () => {
+    markFeedbackSubmitted();
+    setShowFeedbackPanel(false);
+    setFeedbackRating(null);
+    analytics.track({ metric: 'feedback_useful' });
+    setFeedbackDialog('rating');
+  };
+
+  const handleNotUsefulFeedback = () => {
+    markFeedbackSubmitted();
+    setShowFeedbackPanel(false);
+    analytics.track({ metric: 'feedback_not_useful' });
+    setFeedbackDialog('email-opt-in');
+  };
+
+  const handleFeedbackRating = (rating: number) => {
+    analytics.track({
+      metric: 'feedback_rating',
+      dimensionKey: `rating-${rating}`,
+      label: `${rating} ${rating === 1 ? 'stella' : 'stelle'}`,
+    });
+    setFeedbackRating(rating);
+    setFeedbackDialog('rating-thanks');
+  };
+
+  const placeholder = 'Vino, vignaiolo o regione';
+  const compactSearch = searchFocused || searchResults.hasSearch;
+  const searchViewportRef = useSearchViewport(compactSearch && !showPersonalList);
+  const searchStage = showPersonalList ? '' : compactSearch ? `search-active search-compact${searchFocused ? ' search-focused' : ''}` : 'search-idle';
+
+  if (showProfile) return (
+    <main className="app-shell"><div className="wrap">
+      <ProfileSyncPanel status={personalSync.status} error={personalSync.error}
+        guestHasData={personalSync.guestHasData} onImportGuest={personalSync.importGuest}
+        onRetry={personalSync.retry} onDelete={personalSync.clear} />
+    </div></main>
+  );
+  if (registrationComplete && !isSignedIn) return <Redirect to="/" />;
+  if (location !== '/' && !showPersonalList && !registrationComplete) return <NotFound />;
+
+  return (
+    <main data-testid="home-shell" data-search-mode={showPersonalList ? 'personal' : searchFocused || searchResults.hasSearch ? 'compact' : 'idle'} className={`app-shell ${feedbackPanelVisible ? '' : 'feedback-dismissed'} ${searchStage}`}>
+      <div className="wrap">
+        {showPersonalList ? (
+          <section className="personal-page" aria-label="La mia fiera" data-testid="page-personal-list">
+            <header className="personal-page-header">
+              <button
+                className="personal-page-back"
+                type="button"
+                aria-label="Torna alla ricerca"
+                data-testid="button-back-to-search"
+                onClick={() => setLocation('/')}
+              >
+                <ArrowLeft size={18} strokeWidth={2} aria-hidden="true" />
+                <span>Torna alla ricerca</span>
+              </button>
+              {!isSignedIn && (
+                <Link className="personal-login-button" href="/sign-in?return=la-mia-fiera" data-testid="link-personal-sign-in">
+                  Accedi
+                </Link>
+              )}
+              {isSignedIn && <PersonalAccountMenu />}
+            </header>
+            <PersonalList
+              personal={personal}
+              storageStatus={personalStore.status}
+              onRemoveVisited={(key) => togglePersonalValue('visited', key, 'producer_visited', producerDirectory.get(key)?.name ?? key)}
+              onRemoveFavorite={(key) => togglePersonalValue('favorites', key, 'producer_favorite', producerDirectory.get(key)?.name ?? key)}
+              onSearchProducer={(producerName) => {
+                sendJourneyEvent({ kind: 'favorite_reopen', entityId: analyticsEntityId(producerKey({ name: producerName })) });
+                handleQueryChange(producerName);
+                setSearchFocused(false);
+                setLocation('/');
+              }}
+              onRemoveTasted={(key) => togglePersonalValue('tasted', key, 'wine_tasted', wines.find((wine) => wineKey(wine) === key)?.name ?? key)}
+              pageTitle
+            />
+            <footer className="legal-disclaimer personal-page-disclaimer" data-testid="legal-disclaimer">
+              Guida ai Vignaioli in Fiera è un’app indipendente, non ufficiale e non autorizzata da FIVI.{' '}
+              <button className="analytics-preferences-link" type="button" onClick={analytics.reopen} data-testid="button-analytics-preferences">
+                Preferenze statistiche
+              </button>
+            </footer>
+          </section>
+        ) : (
+          <>
+        <HomeHeader
+          basePath={basePath}
+          count={personal.visited.length + personal.favorites.length + personal.tasted.length}
+          hidden={compactSearch}
+          onOpenPersonal={() => setLocation('/la-mia-fiera')}
+          onOpenSurvey={() => setSurveyOpen(true)}
+          onOpenIntro={() => {
+            setSearchFocused(false);
+            setIntroOpen(true);
+          }}
+        />
+
+        <section className="hero" aria-label="Ricerca" ref={searchViewportRef}>
+          <form
+            className="search-panel"
+            role="search"
+            aria-label="Ricerca dei banchi"
+            onSubmit={(event) => {
+              event.preventDefault();
+              recordTextSearch();
+              searchInputRef.current?.blur();
+              setSearchFocused(false);
+            }}
+          >
+            <p className="search-guidance">
+              Cerca per vino, vignaiolo o regione.
+            </p>
+            <div className={`search-controls ${searchResults.hasSearch ? 'with-meta' : ''}`}>
+              <div className="search-input-wrap">
+                <Search className="search-icon" size={18} strokeWidth={1.8} aria-hidden="true" />
+                <input
+                  className="search-input"
+                  ref={searchInputRef}
+                  type="search"
+                  enterKeyHint="search"
+                  value={query}
+                  onFocus={() => setSearchFocused(true)}
+                  onBlur={() => setSearchFocused(false)}
+                  onChange={(event) => handleQueryChange(event.target.value)}
+                  placeholder={placeholder}
+                  aria-label={placeholder}
+                  data-testid="input-search"
+                />
+                {query && (
+                  <button
+                    className="clear-button"
+                    type="button"
+                    aria-label="Cancella la ricerca"
+                    data-testid="button-clear-query"
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => { handleQueryChange(''); searchInputRef.current?.focus(); }}
+                  >
+                    <X size={15} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+              {searchResults.hasSearch && (
+                <div className="search-meta" aria-label="Risultati trovati">
+                  <span>
+                    <strong data-testid="text-matching-producers">{searchResults.groups.length}</strong>
+                    <small>{searchResults.groups.length === 1 ? 'banco' : 'banchi'}</small>
+                  </span>
+                  <span>
+                    <strong data-testid="text-matching-wines">{searchResults.wineCount.toLocaleString('it-IT')}</strong>
+                    <small>{searchResults.wineCount === 1 ? 'vino' : 'vini'}</small>
+                  </span>
+                </div>
+              )}
+            </div>
+          </form>
+        </section>
+
+        <section className="results-area" aria-live="polite">
+          {searchResults.hasSearch && searchResults.groups.length > 0 && (
+            <>
+              <div ref={exposureRoot} className={`result-grid ${expandedProducerKey ? 'has-expanded-card' : ''}`} data-testid="results-grid">
+                {searchResults.groups.map((result, resultIndex) => {
+                  const key = producerKey(result.producer);
+                  return (
+                    <ProducerCard
+                      key={key}
+                      resultPosition={resultIndex + 1}
+                      producer={result.producer}
+                      allWines={result.allWines}
+                      searchQuery={query}
+                      totalWineCount={result.totalWineCount}
+                      isExpanded={expandedProducerKey === key}
+                      onToggleExpanded={() => {
+                        if (expandedProducerKey !== key) {
+                          recordTextSearch('result_action');
+                          analytics.track({
+                            metric: 'producer_open', dimensionKey: analyticsEntityId(key),
+                            label: result.producer.name.slice(0, 120),
+                            resultPosition: resultIndex + 1,
+                          });
+                        }
+                        setExpandedProducerKey((current) => current === key ? null : key);
+                      }}
+                      onWebsiteClick={() => { recordTextSearch('result_action'); void sendJourneyEvent({ kind: 'website_click', entityId: analyticsEntityId(key) }); }}
+                      isVisited={personal.visited.includes(key)}
+                      isFavorite={personal.favorites.includes(key)}
+                      rating={personal.producerRatings[key] ?? 0}
+                      tastedWines={personal.tasted}
+                      onToggleVisited={() => togglePersonalValue('visited', key, 'producer_visited', result.producer.name, resultIndex + 1)}
+                      onToggleFavorite={() => togglePersonalValue('favorites', key, 'producer_favorite', result.producer.name, resultIndex + 1)}
+                      onRate={(rating) => saveProducerRating(result.producer, rating)}
+                      onToggleTasted={handleToggleTasted}
+                    />
+                  );
+                })}
+              </div>
+            </>
+          )}
+
+          {searchResults.hasSearch && searchResults.groups.length === 0 && (
+            <div className="empty-state" data-testid="empty-search-state">
+              <div className="empty-symbol"><Search size={20} aria-hidden="true" /></div>
+              <h3>Nessun banco trovato</h3>
+              <p>Prova un termine più breve o un’altra regione.</p>
+              <button className="reset-button" type="button" data-testid="button-reset-search" onClick={resetSearch}>Azzera la ricerca</button>
+            </div>
+          )}
+
+        </section>
+
+          <div className={`feedback-footer-group ${feedbackPanelVisible ? '' : 'feedback-footer-closed'}`}>
+            {feedbackPanelVisible && (
+              <section className="feedback-card" aria-labelledby="feedback-title" data-testid="feedback-card">
+                <div className="feedback-copy">
+                  <h2 id="feedback-title">Ti è stata utile?</h2>
+                </div>
+                <div className="feedback-actions" aria-label="Valuta l’app">
+                  <button
+                    className="feedback-vote"
+                    type="button"
+                    onClick={handleUsefulFeedback}
+                    data-testid="feedback-useful"
+                  >
+                    <ThumbsUp size={18} aria-hidden="true" />
+                    Sì, utile
+                  </button>
+                  <button
+                    className="feedback-vote"
+                    type="button"
+                    onClick={handleNotUsefulFeedback}
+                    data-testid="feedback-not-useful"
+                  >
+                    <ThumbsDown size={18} aria-hidden="true" />
+                    No, non utile
+                  </button>
+                </div>
+                <a
+                  className="contact-link"
+                  href={`mailto:${developerEmail}?subject=${encodeURIComponent('Suggerimento - Guida ai Vignaioli in Fiera')}`}
+                  data-testid="contact-developer"
+                >
+                  <Mail size={18} aria-hidden="true" />
+                  <span>Suggerisci</span>
+                </a>
+              </section>
+            )}
+
+            <footer className="legal-disclaimer" data-testid="legal-disclaimer">
+              Guida ai Vignaioli in Fiera è un’app indipendente, non ufficiale e non autorizzata da FIVI.{' '}
+              <button className="analytics-preferences-link" type="button" onClick={analytics.reopen} data-testid="button-analytics-preferences">
+                Preferenze statistiche
+              </button>
+            </footer>
+          </div>
+          </>
+        )}
+      </div>
+      {!showPersonalList && showBackToTop && searchResults.groups.length > 0 && (
+        <button
+          className="back-to-top"
+          type="button"
+          aria-label="Torna all'inizio"
+          title="Torna all'inizio"
+          data-testid="button-back-to-top"
+          onClick={() => window.scrollTo({
+            top: 0,
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+          })}
+        >
+          <ArrowUp size={20} strokeWidth={2.2} aria-hidden="true" />
+        </button>
+      )}
+        <Dialog
+          open={feedbackDialog !== null}
+          onOpenChange={(open) => {
+            if (!open) setFeedbackDialog(null);
+          }}
+        >
+          <DialogContent className="feedback-dialog-content" data-testid="dialog-feedback">
+            {feedbackDialog === 'rating' && (
+              <>
+                <DialogHeader className="feedback-dialog-header">
+                  <DialogTitle className="feedback-dialog-title">Quanto ti è stata utile?</DialogTitle>
+                  <DialogDescription className="feedback-dialog-description">
+                    Scegli da 1 a 5 stelle. La valutazione viene conteggiata in forma anonima solo se hai acconsentito alle statistiche.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="feedback-star-picker" role="group" aria-label="Valuta da 1 a 5 stelle">
+                  {[1, 2, 3, 4, 5].map((rating) => (
+                    <button
+                      key={rating}
+                      className="feedback-star-button"
+                      type="button"
+                      aria-label={`${rating} ${rating === 1 ? 'stella' : 'stelle'}`}
+                      aria-pressed={feedbackRating === rating}
+                      data-testid={`button-feedback-rating-${rating}`}
+                      onClick={() => handleFeedbackRating(rating)}
+                    >
+                      <Star size={30} strokeWidth={1.8} aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            {feedbackDialog === 'rating-thanks' && (
+              <>
+                <DialogHeader className="feedback-dialog-header">
+                  <DialogTitle className="feedback-dialog-title">Grazie per la valutazione</DialogTitle>
+                  <DialogDescription className="feedback-dialog-description">
+                    Hai assegnato {feedbackRating ?? 0} {feedbackRating === 1 ? 'stella' : 'stelle'} alla guida.
+                  </DialogDescription>
+                </DialogHeader>
+                <DialogFooter className="feedback-dialog-footer">
+                  <DialogClose asChild>
+                    <button className="feedback-dialog-button feedback-dialog-primary" type="button" data-testid="button-feedback-finish">
+                      Chiudi
+                    </button>
+                  </DialogClose>
+                </DialogFooter>
+              </>
+            )}
+            {feedbackDialog === 'email-opt-in' && (
+              <>
+                <DialogHeader className="feedback-dialog-header">
+                  <DialogTitle className="feedback-dialog-title">Vuoi esprimere un parere via email?</DialogTitle>
+                  <DialogDescription className="feedback-dialog-description">
+                    Il voto viene conteggiato in forma anonima solo se hai acconsentito alle statistiche. Se vuoi, puoi raccontarci cosa possiamo migliorare via email.
+                  </DialogDescription>
+                </DialogHeader>
+                <DialogFooter className="feedback-dialog-footer">
+                  <DialogClose asChild>
+                    <a
+                      className="feedback-dialog-button feedback-dialog-primary"
+                      href={feedbackNotUsefulMailto()}
+                      data-testid="link-feedback-email"
+                    >
+                      Sì, scrivi un’email
+                    </a>
+                  </DialogClose>
+                  <DialogClose asChild>
+                    <button className="feedback-dialog-button feedback-dialog-secondary" type="button" data-testid="button-feedback-no-email">
+                      No, grazie
+                    </button>
+                  </DialogClose>
+                </DialogFooter>
+              </>
+            )}
+          </DialogContent>
+        </Dialog>
+        <Dialog
+          open={wineRatingTarget !== null}
+          onOpenChange={(open) => {
+            if (!open) setWineRatingTarget(null);
+          }}
+        >
+          <DialogContent className="feedback-dialog-content" data-testid="dialog-wine-rating">
+            <DialogHeader className="feedback-dialog-header">
+              <DialogTitle className="feedback-dialog-title">Quanto ti è piaciuto?</DialogTitle>
+              <DialogDescription className="feedback-dialog-description">
+                {wineRatingTarget
+                  ? `Valuta “${wineRatingTarget.name}” da 1 a 5 stelle.`
+                  : 'Scegli una valutazione da 1 a 5 stelle.'}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="feedback-star-picker" role="group" aria-label="Valuta questo vino da 1 a 5 stelle">
+              {[1, 2, 3, 4, 5].map((rating) => (
+                <button
+                  key={rating}
+                  className="feedback-star-button"
+                  type="button"
+                  aria-label={`${rating} ${rating === 1 ? 'stella' : 'stelle'}`}
+                  data-testid={`button-wine-rating-${rating}`}
+                  onClick={() => saveWineRating(rating)}
+                >
+                  <Star size={30} strokeWidth={1.8} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          </DialogContent>
+        </Dialog>
+      <Dialog open={registrationComplete} onOpenChange={(open) => { if (!open) setLocation('/'); }}>
+        <DialogContent className="registration-success-dialog" data-testid="dialog-registration-success">
+          <span className="registration-success-icon" aria-hidden="true"><Check size={27} strokeWidth={2.5} /></span>
+          <DialogHeader>
+            <DialogTitle>Registrazione completata</DialogTitle>
+            <DialogDescription>
+              Il tuo profilo è pronto. Puoi usare la guida e ritrovare i tuoi dati quando accedi da un altro dispositivo.
+              Se hai già salvato vini su questo browser, potrai unirli al profilo dalla sezione Profilo e sincronizzazione.
+            </DialogDescription>
+          </DialogHeader>
+          <button className="registration-success-button" type="button" data-testid="button-registration-continue"
+            onClick={() => setLocation('/')}>Vai alla guida</button>
+        </DialogContent>
+      </Dialog>
+      <AnalyticsConsentBanner
+        visible={analytics.consent === null && !showPersonalList && !introOpen && !registrationComplete}
+        onAccept={() => analytics.choose('accepted')}
+        onReject={() => analytics.choose('rejected')}
+      />
+      <FairSurvey open={surveyOpen} onOpenChange={setSurveyOpen}
+        consented={analytics.consent === 'accepted'}
+        onOpenConsent={() => { setSurveyOpen(false); analytics.reopen(); }} />
+      <IntroGuide
+        open={introOpen && !showPersonalList}
+        onFinish={() => {
+          markIntroGuideSeen();
+          setIntroOpen(false);
+        }}
+      />
+      <PwaInstallPrompt enabled={!introOpen && !showPersonalList && !registrationComplete && analytics.consent !== null} />
+    </main>
+  );
+}
+
+function ProducerCard({
+  producer,
+  allWines: producerWines,
+  searchQuery,
+  totalWineCount,
+  isExpanded,
+  isVisited,
+  isFavorite,
+  rating,
+  tastedWines,
+  onToggleExpanded,
+  onToggleVisited,
+  onToggleFavorite,
+  onRate,
+  onToggleTasted,
+  onWebsiteClick,
+  resultPosition,
+}: Pick<ProducerResult, 'producer' | 'allWines' | 'totalWineCount'> & {
+  searchQuery: string;
+  isExpanded: boolean;
+  isVisited: boolean;
+  isFavorite: boolean;
+  rating: number;
+  tastedWines: string[];
+  onToggleExpanded: () => void;
+  onToggleVisited: () => void;
+  onToggleFavorite: () => void;
+  onRate: (rating: number) => void;
+  onToggleTasted: (wine: WineRecord) => void;
+  onWebsiteClick: () => void;
+  resultPosition: number;
+}) {
+  const cardRef = useRef<HTMLElement | null>(null);
+  const cardId = stableId(producerKey(producer));
+  const winesId = `wines-${cardId}`;
+  const normalizedSearchQuery = normalizeWineQuery(searchQuery);
+  const orderedWines = useMemo(
+    () => matchingWinesFirst(producerWines, normalizedSearchQuery),
+    [producerWines, normalizedSearchQuery],
+  );
+
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!isExpanded || !card) return;
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    card.scrollIntoView({ behavior, block: 'start' });
+  }, [isExpanded]);
+
+  return (
+    <article
+      ref={cardRef}
+      className={`producer-card ${isExpanded ? 'is-expanded' : ''}`}
+      data-testid={`card-producer-${cardId}`}
+    >
+      <div className="card-top" data-exposure-kind="producer"
+        data-exposure-position={resultPosition}
+        data-exposure-id={analyticsEntityId(producerKey(producer))} data-exposure-label={producer.name}>
+        <div className="card-identity">
+          <h3 data-testid={`text-producer-name-${cardId}`}>
+            <button className="producer-name-button" type="button" onClick={onToggleExpanded}
+              aria-expanded={isExpanded} aria-controls={winesId}>{producer.name}</button>
+          </h3>
+          <p className="place"><MapPin size={12} strokeWidth={1.8} aria-hidden="true" /> {producer.city}, {producer.province} · {producer.region}</p>
+          {producer.site && (
+            <a className="site-link" href={producer.site} onClick={onWebsiteClick} target="_blank" rel="noreferrer" data-testid={`link-producer-site-${cardId}`}>
+              <Globe size={14} aria-hidden="true" />
+              Sito web <ExternalLink size={11} aria-hidden="true" />
+            </a>
+          )}
+        </div>
+        <div className="stand-badge" data-testid={`badge-stand-${cardId}`}>
+          <div className="stand-location">
+            <small>Padiglione {producer.pavilion}</small>
+            <small>Corsia {producer.aisle}</small>
+          </div>
+          <span className="stand-label">Stand</span>
+          <strong>{producer.stand}</strong>
+        </div>
+      </div>
+      <div className="card-action-row">
+        <div className="card-actions" aria-label={`Azioni per ${producer.name}`}>
+          <button
+            className={`card-action ${isVisited ? 'selected-visited' : ''}`}
+            type="button"
+            aria-pressed={isVisited}
+            aria-label={isVisited ? `Rimuovi ${producer.name} dai visitati` : `Segna ${producer.name} come visitato`}
+            data-testid={`button-toggle-visited-${cardId}`}
+            onClick={onToggleVisited}
+          >
+            <Check size={14} aria-hidden="true" />
+            Visitato
+          </button>
+          <button
+            className={`card-action ${isFavorite ? 'selected-favorite' : ''}`}
+            type="button"
+            aria-pressed={isFavorite}
+            aria-label={isFavorite ? `Rimuovi ${producer.name} dai preferiti` : `Aggiungi ${producer.name} ai preferiti`}
+            data-testid={`button-toggle-favorite-${cardId}`}
+            onClick={onToggleFavorite}
+          >
+            <Heart size={14} aria-hidden="true" />
+            {isFavorite ? 'Salvato' : 'Salva'}
+          </button>
+          <button
+            className="card-toggle"
+            type="button"
+            aria-label={`${isExpanded ? 'Nascondi' : 'Mostra'} i vini di ${producer.name}`}
+            aria-expanded={isExpanded}
+            aria-controls={winesId}
+            data-testid={`button-toggle-producer-${cardId}`}
+            onClick={onToggleExpanded}
+          >
+            <span>{totalWineCount} {totalWineCount === 1 ? 'vino' : 'vini'}</span>
+            <ChevronDown size={16} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+      <div className="card-wines" id={winesId} hidden={!isExpanded}>
+        {isExpanded && (
+          <>
+            <div className="producer-rating-control">
+              <span className="producer-rating-label">Valuta il vignaiolo</span>
+              <div className="producer-rating-stars" role="group" aria-label={`Valuta ${producer.name} da 1 a 5 stelle`}>
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    className={`producer-rating-star ${star <= rating ? 'active' : ''}`}
+                    type="button"
+                    aria-label={`${star} ${star === 1 ? 'stella' : 'stelle'}`}
+                    aria-pressed={rating === star}
+                    data-testid={`button-producer-rating-${cardId}-${star}`}
+                    onClick={() => onRate(star)}
+                  >
+                    <Star size={17} strokeWidth={1.8} aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+              {rating > 0 && <span className="producer-rating-note">Il tuo voto: {rating}/5</span>}
+            </div>
+            {producerWines.length > 0 ? (
+              <>
+                <div className="wine-list">
+                  {orderedWines.map((wine, wineIndex) => {
+                    const wineId = stableId(wineKey(wine));
+                    const isSearchMatch = wineMatchesQuery(wine, normalizedSearchQuery);
+                    return (
+                      <div
+                        className={`wine-item ${isSearchMatch ? 'is-search-match' : ''}`}
+                        key={wineKey(wine)}
+                        data-testid={`row-wine-${wineId}`}
+                        data-search-match={isSearchMatch}
+                        data-exposure-kind="wine"
+                        data-exposure-position={wineIndex + 1}
+                        data-exposure-id={analyticsEntityId(wineKey(wine))}
+                        data-exposure-label={`${wine.name} — ${wine.producer}`}
+                      >
+                        <div className="wine-copy">
+                          <span className="wine-name" title={wine.name}>{wine.name}</span>
+                          <span className="wine-info">{[wine.type, wine.vintage].filter(Boolean).join(' · ') || wine.classification}</span>
+                        </div>
+                        <button
+                          className={`wine-tasted-button ${tastedWines.includes(wineKey(wine)) ? 'selected' : ''}`}
+                          type="button"
+                          aria-pressed={tastedWines.includes(wineKey(wine))}
+                          aria-label={tastedWines.includes(wineKey(wine)) ? `Rimuovi ${wine.name} dagli assaggiati` : `Segna ${wine.name} come assaggiato`}
+                          data-testid={`button-toggle-tasted-${wineId}`}
+                          onClick={() => onToggleTasted(wine)}
+                        >
+                          <Check size={14} aria-hidden="true" />
+                          {tastedWines.includes(wineKey(wine)) ? 'Assaggiato' : 'Segna assaggiato'}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="wine-availability-note" data-testid="notice-census" role="note">
+                  <Info size={16} aria-hidden="true" />
+                  <span>Disponibilità in fiera non garantita.</span>
+                </div>
+              </>
+            ) : (
+              <p className="wine-more">Nessun vino censito.</p>
+            )}
+          </>
+        )}
+      </div>
+    </article>
+  );
+}
+
+function PersonalList({
+  personal,
+  storageStatus,
+  onRemoveVisited,
+  onRemoveFavorite,
+  onSearchProducer,
+  onRemoveTasted,
+  pageTitle = false,
+}: {
+  personal: PersonalState;
+  storageStatus: StorageStatus;
+  onRemoveVisited: (key: string) => void;
+  onRemoveFavorite: (key: string) => void;
+  onSearchProducer: (producerName: string) => void;
+  onRemoveTasted: (key: string) => void;
+  pageTitle?: boolean;
+}) {
+  const visitedProducers = personal.visited.map((key) => producerDirectory.get(key)).filter(Boolean) as Producer[];
+  const favoriteProducers = personal.favorites.map((key) => producerDirectory.get(key)).filter(Boolean) as Producer[];
+  const tastedRecords = personal.tasted
+    .map((key) => wines.find((wine) => wineKey(wine) === key))
+    .filter(Boolean) as WineRecord[];
+  const hasEntries = visitedProducers.length > 0 || favoriteProducers.length > 0 || tastedRecords.length > 0;
+  const [expandedGroup, setExpandedGroup] = useState<'visited' | 'favorites' | 'tasted' | null>(null);
+
+  return (
+    <section className="personal-list" id="personal-list" aria-labelledby="personal-list-title" data-testid="personal-list">
+      <div className="personal-list-heading">
+        <div>
+          {pageTitle
+            ? <h1 id="personal-list-title">La mia fiera</h1>
+            : <h2 id="personal-list-title">La mia fiera</h2>}
+        </div>
+        {storageStatus !== 'ready' && (
+          <div className="storage-note warning" role="alert" data-testid="status-personal-storage">
+            {storageStatus === 'invalid' && 'I dati precedenti non sono leggibili: la lista parte vuota.'}
+            {storageStatus === 'unavailable' && 'Impossibile leggere o salvare la lista in questo browser.'}
+          </div>
+        )}
+      </div>
+
+      {!hasEntries && (
+        <div className="personal-empty" data-testid="empty-personal-list">
+          <ClipboardList size={21} aria-hidden="true" />
+          <p>Qui appariranno i banchi e i vini che vuoi ritrovare.</p>
+          <span>Usa i comandi nelle schede della ricerca mentre cammini.</span>
+        </div>
+      )}
+
+      <div className="personal-columns">
+        <PersonalGroup
+          title="Visitati"
+          count={visitedProducers.length}
+          emptyLabel="Nessun banco visitato"
+          testId="personal-visited"
+          action={<ProducerWhatsAppShare records={visitedProducers} list="visited" />}
+          isExpanded={expandedGroup === 'visited'}
+          onToggleExpanded={() => setExpandedGroup((current) => current === 'visited' ? null : 'visited')}
+        >
+          {visitedProducers.map((producer) => {
+            const key = producerKey(producer);
+            return (
+              <li key={key} className="personal-item" data-testid={`item-personal-visited-${stableId(key)}`}>
+                <span>
+                  <strong>{producer.name}</strong>
+                  <small>{producer.pavilion ? `Padiglione ${producer.pavilion} · ` : ''}Stand {producer.stand}</small>
+                </span>
+                <button type="button" className="remove-personal-button" aria-label={`Rimuovi ${producer.name} dall’elenco dei visitati`} data-testid={`button-remove-visited-${stableId(key)}`} onClick={() => onRemoveVisited(key)}>Rimuovi</button>
+              </li>
+            );
+          })}
+        </PersonalGroup>
+        <PersonalGroup
+          title="Preferiti"
+          count={favoriteProducers.length}
+          emptyLabel="Nessun preferito salvato"
+          testId="personal-favorites"
+          action={<ProducerWhatsAppShare records={favoriteProducers} list="favorites" />}
+          isExpanded={expandedGroup === 'favorites'}
+          onToggleExpanded={() => setExpandedGroup((current) => current === 'favorites' ? null : 'favorites')}
+        >
+          {favoriteProducers.map((producer) => {
+            const key = producerKey(producer);
+            return (
+              <li key={key} className="personal-item" data-testid={`item-personal-favorite-${stableId(key)}`}>
+                <span>
+                  <strong>{producer.name}</strong>
+                  <small>{producer.city}, {producer.region}</small>
+                </span>
+                <div className="personal-item-actions">
+                  <button
+                    type="button"
+                    className="search-personal-button"
+                    aria-label={`Cerca ${producer.name} nella schermata principale`}
+                    title={`Cerca ${producer.name}`}
+                    data-testid={`button-search-favorite-${stableId(key)}`}
+                    onClick={() => onSearchProducer(producer.name)}
+                  >
+                    <Search size={19} strokeWidth={2} aria-hidden="true" />
+                  </button>
+                  <button type="button" className="remove-personal-button" aria-label={`Rimuovi ${producer.name} dai preferiti`} data-testid={`button-remove-favorite-${stableId(key)}`} onClick={() => onRemoveFavorite(key)}>Rimuovi</button>
+                </div>
+              </li>
+            );
+          })}
+        </PersonalGroup>
+        <PersonalGroup
+          title="Assaggiati"
+          count={tastedRecords.length}
+          emptyLabel="Nessun vino segnato"
+          testId="personal-tasted"
+          isExpanded={expandedGroup === 'tasted'}
+          onToggleExpanded={() => setExpandedGroup((current) => current === 'tasted' ? null : 'tasted')}
+          action={
+            <div className="tasted-actions">
+              {tastedRecords.length === 0 ? (
+                <button
+                  className="share-tasted-button"
+                  type="button"
+                  disabled
+                  aria-label="Condividi la lista dei vini assaggiati su WhatsApp"
+                  title="Nessuna voce da condividere"
+                  data-testid="button-share-tasted-wines"
+                >
+                  <Share2 size={18} aria-hidden="true" />
+                </button>
+              ) : (
+              <a
+                className="share-tasted-button"
+                href={createTastedWinesWhatsAppUrl(tastedRecords, personal.tastedRatings)}
+                onClick={() => trackShare('tasted_whatsapp')}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Condividi la lista dei vini assaggiati su WhatsApp"
+                title="Apri WhatsApp con la lista già formattata"
+                data-testid="button-share-tasted-wines"
+              >
+                <Share2 size={18} aria-hidden="true" />
+              </a>
+              )}
+            </div>
+          }
+        >
+          {tastedRecords.map((wine) => {
+            const key = wineKey(wine);
+            const rating = personal.tastedRatings[key] ?? 0;
+            return (
+              <li key={key} className="personal-item personal-tasted-item" data-testid={`item-personal-tasted-${stableId(key)}`}>
+                <span className="personal-tasted-copy">
+                  <strong>{wine.name}</strong>
+                  <small>{wine.producer} · {[wine.vintage, wine.appellation || wine.type].filter(Boolean).join(' · ')}</small>
+                </span>
+                <div
+                  className="personal-rating-stars"
+                  role="img"
+                  aria-label={rating > 0 ? `Valutazione: ${rating} su 5 stelle` : 'Valutazione non assegnata'}
+                  data-testid={`stars-personal-tasted-${stableId(key)}`}
+                >
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star
+                      key={star}
+                      className={`personal-rating-star ${star <= rating ? 'active' : ''}`}
+                      size={18}
+                      strokeWidth={1.8}
+                      aria-hidden="true"
+                    />
+                  ))}
+                </div>
+                <button type="button" className="remove-personal-button" aria-label={`Rimuovi ${wine.name} dagli assaggiati`} data-testid={`button-remove-tasted-${stableId(key)}`} onClick={() => onRemoveTasted(key)}>Rimuovi</button>
+              </li>
+            );
+          })}
+        </PersonalGroup>
+      </div>
+    </section>
+  );
+}
+
+function PersonalGroup({
+  title,
+  count,
+  emptyLabel,
+  testId,
+  isExpanded,
+  onToggleExpanded,
+  action,
+  children,
+}: {
+  title: string;
+  count: number;
+  emptyLabel: string;
+  testId: string;
+  isExpanded: boolean;
+  onToggleExpanded: () => void;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section className={`personal-group ${isExpanded ? 'is-expanded' : ''}`} aria-labelledby={`${testId}-title`} data-testid={testId}>
+      <div className="personal-group-heading">
+        <h3 className="personal-group-title" id={`${testId}-title`}>
+          <button
+            className="personal-group-toggle"
+            type="button"
+            aria-expanded={isExpanded}
+            aria-controls={`${testId}-content`}
+            data-testid={`button-toggle-${testId}`}
+            onClick={onToggleExpanded}
+          >
+            <span>{title}</span>
+            <span className="personal-group-count" data-testid={`count-${testId}`}>{count}</span>
+            <ChevronDown size={18} aria-hidden="true" />
+          </button>
+        </h3>
+        {action && <div className="personal-group-action">{action}</div>}
+      </div>
+      <div className="personal-group-content" id={`${testId}-content`} hidden={!isExpanded}>
+        {count > 0 ? <ul className="personal-items">{children}</ul> : <p className="personal-group-empty">{emptyLabel}</p>}
+      </div>
+    </section>
+  );
+}
+
+export function HomeForIdentity() {
+  const { isLoaded, user } = useUser();
+  if (!isLoaded) return <main className="app-shell"><div className="wrap" role="status">Caricamento…</div></main>;
+  return <Home key={user?.id ?? 'guest'} />;
+}
+
+export function SignInPage() {
+  const params = new URLSearchParams(window.location.search);
+  const admin = params.get('admin') === '1';
+  const returnToList = !admin && params.get('return') === 'la-mia-fiera';
+  const destination = admin ? '/admin' : returnToList ? '/la-mia-fiera' : '/profilo';
+  return (
+    <div className="auth-page">
+      <SignInForm destination={destination} allowSignUp={!admin} returnToList={returnToList} />
+      <p className="auth-privacy-note">L’account è facoltativo e serve a sincronizzare le tue liste. <Link href="/privacy">Informativa privacy</Link></p>
+    </div>
+  );
+}
+
+export function SignUpPage() {
+  const returnToList = new URLSearchParams(window.location.search).get('return') === 'la-mia-fiera';
+  return (
+    <div className="auth-page">
+      <SignUpForm returnToList={returnToList} />
+      <p className="auth-privacy-note">Registrandoti richiedi il profilo per sincronizzare le tue liste, non acconsenti alle statistiche. <Link href="/privacy">Informativa privacy</Link></p>
+    </div>
+  );
+}

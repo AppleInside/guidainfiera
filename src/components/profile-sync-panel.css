@@ -1,0 +1,49 @@
+.psp { width: min(560px, 100%); margin: 0 auto; padding: 16px 0 calc(32px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
+.psp-top { display: flex; }
+.psp-back, .psp-btn {
+  display: inline-flex; min-height: 48px; align-items: center; justify-content: center;
+  padding: 0 16px; border: 1px solid var(--line); border-radius: 11px;
+  font-size: 15px; font-weight: 700; text-decoration: none; text-align: center;
+  transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
+}
+.psp-back { gap: 8px; background: var(--surface); color: var(--burgundy); }
+.psp-back svg { flex-shrink: 0; }
+.psp-back:hover { border-color: var(--burgundy); }
+.psp-eyebrow { margin-top: 8px; color: var(--lime); }
+.psp-title { margin: 0; color: var(--surface); font-size: 28px; font-weight: 700; line-height: 1.12; letter-spacing: -.03em; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+.psp-lead { margin: 0; color: rgba(248,246,242,.92); font-size: 15px; line-height: 1.5; text-shadow: 0 1px 8px rgba(0,0,0,.5); }
+.psp-card { display: grid; gap: 10px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: 0 8px 22px rgba(70,42,30,.08); }
+.psp-management-actions { display: grid; gap: 10px; }
+.psp-management-actions > .psp-danger-ghost { background: var(--surface); }
+.psp-management-actions > .psp-text { color: var(--surface); text-shadow: 0 1px 8px rgba(0,0,0,.5); }
+.psp-h2 { margin: 0; color: var(--burgundy); font-size: 19px; font-weight: 600; }
+.psp-text { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.psp-label { margin: 0; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.psp-email { margin: 0; color: var(--ink); font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+.psp-status { display: flex; align-items: flex-start; gap: 9px; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; line-height: 1.4; }
+.psp-dot { flex: 0 0 auto; width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; background: currentColor; }
+.tone-ok { background: #EFF8F2; color: #17623A; }
+.tone-pending { background: var(--warm); color: var(--burgundy); }
+.tone-pending .psp-dot { animation: psp-pulse 1.2s ease-in-out infinite; }
+.tone-warn { background: #F0F4CD; color: var(--burgundy-dark); }
+.tone-error { background: #F7E9E2; color: var(--burgundy-dark); }
+.psp-error { margin: 0; color: var(--burgundy-dark); font-size: 13px; }
+.psp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.psp-primary { border-color: var(--burgundy); background: var(--burgundy); color: var(--surface); }
+.psp-primary:hover:not(:disabled) { background: var(--burgundy-dark); }
+.psp-secondary { background: var(--warm); color: var(--burgundy); }
+.psp-secondary:hover:not(:disabled) { border-color: var(--burgundy); }
+.psp-danger-ghost { background: transparent; color: var(--burgundy-dark); border-style: dashed; }
+.psp-danger-ghost:hover { border-color: var(--burgundy); background: #F7E9E2; }
+.psp-danger { border-color: var(--burgundy-dark); background: var(--burgundy-dark); color: var(--surface); }
+.psp-btn:active:not(:disabled) { transform: scale(.98); }
+.psp-btn:disabled { opacity: .6; cursor: not-allowed; }
+.psp-confirm { display: grid; gap: 10px; padding: 14px; border: 1px solid #D4A99F; border-radius: 12px; background: #FBF1EC; }
+.psp-confirm-title { margin: 0; color: var(--burgundy-dark); font-weight: 700; }
+.psp-skel { height: 18px; border-radius: 6px; background: var(--surface-deep); animation: psp-pulse 1.2s ease-in-out infinite; }
+.psp-skel.short { width: 60%; }
+.psp-foot { margin: 4px 0 0; text-align: center; }
+.psp-link { display: inline-flex; min-height: 44px; align-items: center; color: var(--surface); font-size: 14px; font-weight: 700; text-underline-offset: 3px; }
+@keyframes psp-pulse { 50% { opacity: .45; } }
+@media (max-width: 380px) { .psp-actions { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .psp-dot, .psp-skel { animation: none !important; } }

@@ -1,0 +1,51 @@
+.auth-card {
+  width: 440px;
+  max-width: 100%;
+  padding: 32px 28px 24px;
+  border-radius: 1rem;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: center;
+}
+.auth-logo { display: block; margin: 0 auto 14px; }
+.auth-title { margin: 0; color: var(--burgundy); font-size: 22px; font-weight: 700; }
+.auth-subtitle { margin: 6px 0 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
+.auth-form { display: grid; gap: 14px; margin-top: 20px; text-align: left; }
+.auth-field { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+.auth-field input {
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 400;
+}
+.auth-field input:focus { border-color: var(--burgundy); outline: none; box-shadow: 0 0 0 3px rgba(105, 12, 25, .12); }
+.auth-hint { color: var(--muted); font-size: 12px; font-weight: 400; }
+.auth-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.auth-btn:disabled { opacity: .65; cursor: default; }
+.auth-btn-primary { background: var(--burgundy); color: #fff; }
+.auth-btn-primary:hover:not(:disabled) { background: var(--burgundy-dark); }
+.auth-btn-google { margin-top: 20px; border-color: var(--line); background: #fff; color: var(--ink); }
+.auth-btn-google:hover:not(:disabled) { border-color: var(--burgundy); }
+.auth-card > .auth-btn-primary { margin-top: 20px; }
+.auth-divider { display: flex; align-items: center; gap: 12px; margin-top: 18px; color: var(--muted); font-size: 13px; }
+.auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.auth-divider + .auth-form { margin-top: 12px; }
+.auth-error { margin: 0; color: #B42318; font-size: 14px; }
+.auth-notice { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.45; }
+.auth-link-button { margin-top: 14px; border: 0; background: none; color: var(--burgundy); font-size: 14px; font-weight: 600; text-decoration: underline; }
+.auth-footer { margin: 16px 0 0; color: var(--muted); font-size: 14px; }
+.auth-footer a { color: var(--burgundy); font-weight: 700; }

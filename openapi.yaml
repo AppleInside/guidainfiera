@@ -1,0 +1,475 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: analytics
+    description: Anonymous opt-in analytics
+  - name: admin
+    description: Protected administrator operations
+paths:
+  /profile:
+    get:
+      operationId: getPersonalProfile
+      tags: [profile]
+      responses:
+        "200":
+          description: Current authenticated user's saved lists
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PersonalSnapshot" }
+        "401":
+          description: Sign-in required
+    put:
+      operationId: updatePersonalProfile
+      tags: [profile]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PersonalSnapshot" }
+      responses:
+        "200":
+          description: Saved with an incremented version
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PersonalSnapshot" }
+        "409":
+          description: Version conflict; read latest and replay pending changes
+        "401":
+          description: Sign-in required
+    delete:
+      operationId: clearPersonalProfile
+      tags: [profile]
+      responses:
+        "200":
+          description: Cleared synced lists; account remains active
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PersonalSnapshot" }
+        "401":
+          description: Sign-in required
+  /admin/report-products:
+    get:
+      operationId: getAdminReportProducts
+      tags: [admin]
+      responses:
+        "200":
+          description: Pre-fair, post-fair and individual exhibitor reports; known tests excluded
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReportProducts" }
+  /analytics/journey:
+    post:
+      operationId: recordJourneyEvent
+      tags: [analytics]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/JourneyEventInput" }
+      responses:
+        "202":
+          description: Accepted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AnalyticsAccepted" }
+        "400": { description: Invalid event }
+  /admin/journey:
+    get:
+      operationId: getAdminJourney
+      tags: [admin]
+      parameters:
+        - name: edition
+          in: query
+          schema: { type: string, enum: [fivi-bologna-2026], default: fivi-bologna-2026 }
+        - name: includeTests
+          in: query
+          schema: { type: string, enum: ["yes", "no"], default: "no" }
+        - name: days
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 90, default: 30 }
+      responses:
+        "200":
+          description: Consented browser journeys, separate from historical aggregates
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/JourneyReport" }
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /analytics/events:
+    post:
+      operationId: recordAnalyticsEvent
+      tags: [analytics]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyticsEventInput"
+      responses:
+        "202":
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsAccepted"
+        "400": { description: Invalid event }
+  /analytics/search-results:
+    post:
+      operationId: recordSearchResults
+      tags: [analytics]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyticsSearchResultsInput"
+      responses:
+        "202":
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsAccepted"
+        "400": { description: Invalid search results }
+  /admin/analytics:
+    delete:
+      operationId: resetAdminAnalytics
+      tags: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AnalyticsResetInput" }
+      responses:
+        "200":
+          description: All analytics aggregates deleted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AnalyticsAccepted" }
+        "400": { description: Confirmation required }
+        "401": { description: Unauthorized }
+        "403": { description: Forbidden }
+    get:
+      operationId: getAdminAnalytics
+      tags: [admin]
+      parameters:
+        - name: days
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 90, default: 30 }
+      responses:
+        "200":
+          description: Daily aggregates
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsResponse"
+  /admin/mqtt-config:
+    get:
+      operationId: getMqttConfig
+      tags: [admin]
+      responses:
+        "200":
+          description: MQTT status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MqttStatus" }
+    put:
+      operationId: updateMqttConfig
+      tags: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MqttConfigInput" }
+      responses:
+        "200":
+          description: MQTT status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MqttStatus" }
+components:
+  schemas:
+    PersonalLists:
+      type: object
+      required: [visited, favorites, tasted, tastedRatings, producerRatings]
+      properties:
+        visited: { type: array, maxItems: 10000, items: { type: string, maxLength: 1000 } }
+        favorites: { type: array, maxItems: 10000, items: { type: string, maxLength: 1000 } }
+        tasted: { type: array, maxItems: 10000, items: { type: string, maxLength: 1000 } }
+        tastedRatings:
+          type: object
+          additionalProperties: { type: integer, minimum: 1, maximum: 5 }
+        producerRatings:
+          type: object
+          additionalProperties: { type: integer, minimum: 1, maximum: 5 }
+    PersonalSnapshot:
+      type: object
+      required: [version, state]
+      properties:
+        version: { type: integer, minimum: 0 }
+        state: { $ref: "#/components/schemas/PersonalLists" }
+    ReportItem:
+      type: object
+      required: [label, value, unit, detail]
+      properties:
+        label: { type: string }
+        value: { type: number }
+        unit: { type: string }
+        detail: { type: string }
+    ReportSection:
+      type: object
+      required: [title, items]
+      properties:
+        title: { type: string }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/ReportItem" }
+    ReportProduct:
+      type: object
+      required: [title, period, browsers, notes, sections]
+      properties:
+        title: { type: string }
+        period: { type: string }
+        browsers: { type: integer }
+        notes:
+          type: array
+          items: { type: string }
+        sections:
+          type: array
+          items: { $ref: "#/components/schemas/ReportSection" }
+    ExhibitorReport:
+      type: object
+      required: [producerId, name, location, report]
+      properties:
+        producerId: { type: string }
+        name: { type: string }
+        location: { type: string }
+        report: { $ref: "#/components/schemas/ReportProduct" }
+    ReportProducts:
+      type: object
+      required: [edition, generatedAt, pre, post, exhibitors]
+      properties:
+        edition: { type: string }
+        generatedAt: { type: string }
+        pre: { $ref: "#/components/schemas/ReportProduct" }
+        post: { $ref: "#/components/schemas/ReportProduct" }
+        exhibitors:
+          type: array
+          items: { $ref: "#/components/schemas/ExhibitorReport" }
+    StateRating:
+      type: object
+      required: [entityId, rating]
+      properties:
+        entityId: { type: string, maxLength: 80 }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+    PersonalAnalyticsState:
+      type: object
+      required: [favorites, visited, tasted, producerRatings, wineRatings]
+      properties:
+        favorites:
+          type: array
+          maxItems: 1000
+          items: { type: string, maxLength: 80 }
+        visited:
+          type: array
+          maxItems: 1000
+          items: { type: string, maxLength: 80 }
+        tasted:
+          type: array
+          maxItems: 10000
+          items: { type: string, maxLength: 80 }
+        producerRatings:
+          type: array
+          maxItems: 1000
+          items: { $ref: "#/components/schemas/StateRating" }
+        wineRatings:
+          type: array
+          maxItems: 10000
+          items: { $ref: "#/components/schemas/StateRating" }
+    JourneyEventInput:
+      type: object
+      required: [eventId, browserId, sessionId, consentVersion, kind, occurredAt, editionId, origin, isTest]
+      properties:
+        eventId: { type: string, format: uuid }
+        browserId: { type: string, format: uuid }
+        sessionId: { type: string, format: uuid }
+        consentVersion: { type: string, enum: ["5"] }
+        occurredAt: { type: string, format: date-time }
+        editionId: { type: string, enum: [fivi-bologna-2026] }
+        origin: { type: string, enum: [search, favorites, personal_list, direct_link, promoted, home, unknown] }
+        isTest: { type: boolean }
+        resultPosition: { type: integer, minimum: 1, maximum: 100000 }
+        visibleRatio: { type: number, minimum: 0.5, maximum: 1 }
+        visibleMs: { type: integer, minimum: 1000, maximum: 60000 }
+        kind:
+          type: string
+          enum: [app_open, search, producer_exposure, wine_exposure, producer_open, producer_favorite, producer_visited, wine_tasted, active_seconds, website_click, favorite_reopen, profile, experience, contact_interest, producer_rating, wine_rating, state_snapshot]
+        state: { $ref: "#/components/schemas/PersonalAnalyticsState" }
+        searchConfirmation: { type: string, enum: [submit, result_action] }
+        action: { type: string, enum: [count, added, removed] }
+        entityId: { type: string, maxLength: 80 }
+        queryId: { type: string, format: uuid }
+        query: { type: string, minLength: 2, maxLength: 120 }
+        resultCount: { type: integer, minimum: 0, maximum: 100000 }
+        seconds: { type: integer, minimum: 1, maximum: 30 }
+        source: { type: string, maxLength: 64, pattern: "^[a-zA-Z0-9_.-]+$" }
+        role: { type: string, enum: [enthusiast, sommelier, restaurateur, distributor, other] }
+        attendance: { type: string, enum: [first, returning] }
+        feedbackCategory: { type: string, enum: [navigation, discovery, problems] }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+    JourneyMeasure:
+      type: object
+      required: [group, label, value, browsers]
+      properties:
+        group: { type: string }
+        label: { type: string }
+        value: { type: integer }
+        browsers: { type: integer }
+    JourneyDemand:
+      type: object
+      required: [query, searches, noResults, fewResults, withoutOpen, pending]
+      properties:
+        query: { type: string }
+        searches: { type: integer }
+        noResults: { type: integer }
+        fewResults: { type: integer }
+        withoutOpen: { type: integer }
+        pending: { type: integer }
+    JourneyExhibitor:
+      type: object
+      required: [name, exposed, opened, favorited, visited, funnelOpened, funnelFavorited, funnelVisited]
+      properties:
+        name: { type: string }
+        exposed: { type: integer }
+        opened: { type: integer }
+        favorited: { type: integer }
+        visited: { type: integer }
+        funnelOpened: { type: integer }
+        funnelFavorited: { type: integer }
+        funnelVisited: { type: integer }
+    JourneyReport:
+      type: object
+      required: [browsers, sessions, events, activeSecondsMean, favoritePairs, convertedPairs, from, fair, measures, demand, exhibitors]
+      properties:
+        browsers: { type: integer }
+        sessions: { type: integer }
+        events: { type: integer }
+        activeSecondsMean: { type: number }
+        favoritePairs: { type: integer }
+        convertedPairs: { type: integer }
+        from: { type: ["string", "null"] }
+        fair: { type: string }
+        measures:
+          type: array
+          items: { $ref: "#/components/schemas/JourneyMeasure" }
+        demand:
+          type: array
+          items: { $ref: "#/components/schemas/JourneyDemand" }
+        exhibitors:
+          type: array
+          items: { $ref: "#/components/schemas/JourneyExhibitor" }
+    AnalyticsResetInput:
+      type: object
+      required: [confirmation]
+      properties:
+        confirmation: { type: string, enum: [ELIMINA] }
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    AnalyticsEventInput:
+      type: object
+      required: [metric]
+      properties:
+        searchConfirmation: { type: string, enum: [submit, result_action] }
+        origin: { type: string, enum: [search, favorites, personal_list, direct_link, promoted, home, unknown] }
+        resultPosition: { type: integer, minimum: 1, maximum: 100000 }
+        visibleRatio: { type: number, minimum: 0.5, maximum: 1 }
+        visibleMs: { type: integer, minimum: 1000, maximum: 60000 }
+        metric:
+          type: string
+          enum: [app_open, search_mode, region_selected, producer_visited, producer_favorite, wine_tasted, feedback_useful, feedback_not_useful, feedback_rating, producer_search, wine_search, producer_rating, wine_rating, share, active_seconds, search_query, search_confirmed, producer_direct_search, producer_open, producer_exposure, wine_exposure]
+        seconds: { type: integer, minimum: 1, maximum: 30 }
+        resultCount: { type: integer, minimum: 0, maximum: 100000 }
+        dimensionKey: { type: string, maxLength: 80, pattern: "^[a-zA-Z0-9_.-]*$" }
+        label: { type: string, maxLength: 120 }
+        action: { type: string, enum: [count, added, removed, rating-1, rating-2, rating-3, rating-4, rating-5] }
+    AnalyticsSearchResultEntity:
+      type: object
+      required: [dimensionKey, label]
+      properties:
+        dimensionKey: { type: string, minLength: 1, maxLength: 80, pattern: "^[a-zA-Z0-9_.-]+$" }
+        label: { type: string, minLength: 1, maxLength: 120 }
+    AnalyticsSearchResultsInput:
+      type: object
+      required: [producers, wines]
+      properties:
+        producers:
+          type: array
+          maxItems: 250
+          items: { $ref: "#/components/schemas/AnalyticsSearchResultEntity" }
+        wines:
+          type: array
+          maxItems: 250
+          items: { $ref: "#/components/schemas/AnalyticsSearchResultEntity" }
+    AnalyticsAccepted:
+      type: object
+      required: [accepted]
+      properties: { accepted: { type: boolean } }
+    AnalyticsRow:
+      type: object
+      required: [day, metric, dimensionKey, label, action, count]
+      properties:
+        day: { type: string, format: date }
+        metric: { type: string }
+        dimensionKey: { type: string }
+        label: { type: string }
+        action: { type: string }
+        count: { type: integer }
+    AnalyticsResponse:
+      type: object
+      required: [rows]
+      properties:
+        rows:
+          type: array
+          items: { $ref: "#/components/schemas/AnalyticsRow" }
+    MqttConfigInput:
+      type: object
+      required: [url, username, password, topic]
+      properties:
+        url: { type: string, format: uri, maxLength: 500 }
+        username: { type: string, maxLength: 120 }
+        password: { type: string, maxLength: 500 }
+        topic: { type: string, maxLength: 200 }
+        enabled: { type: boolean }
+    MqttStatus:
+      type: object
+      required: [configured, connected, enabled]
+      properties:
+        configured: { type: boolean }
+        connected: { type: boolean }
+        enabled: { type: boolean }
+

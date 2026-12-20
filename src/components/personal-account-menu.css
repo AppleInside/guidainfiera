@@ -1,0 +1,67 @@
+.personal-account-menu { position: relative; flex: 0 0 auto; }
+.personal-account-toggle {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  padding: 3px;
+  border: 2px solid var(--surface);
+  border-radius: 15px;
+  background: var(--surface);
+  color: var(--burgundy);
+  box-shadow: 0 6px 18px rgba(35, 0, 8, .26);
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.personal-account-toggle img {
+  width: 100%;
+  height: 100%;
+  border-radius: 11px;
+  object-fit: cover;
+}
+.personal-account-toggle:focus-visible,
+.personal-account-option:focus-visible {
+  outline: 3px solid var(--lime);
+  outline-offset: 3px;
+}
+.personal-account-options {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 9px);
+  right: 0;
+  min-width: 214px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+  box-shadow: 0 12px 28px rgba(35, 0, 8, .25);
+}
+.personal-account-options .personal-account-option {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--burgundy);
+  -webkit-text-fill-color: currentColor;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.personal-account-option:hover { background: var(--warm); }
+.personal-account-options .personal-account-signout {
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 8px 8px;
+  background: #FFF0EE;
+  color: #B42318;
+}
+.personal-account-options .personal-account-signout:hover { background: #FFE1DC; }
+.personal-account-signout:disabled { opacity: .65; cursor: wait; }
+.personal-account-error { margin: 7px 9px; color: #A22; font-size: 12px; }

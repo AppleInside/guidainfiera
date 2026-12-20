@@ -1,0 +1,20 @@
+.journey-panel { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 14px; margin: 18px 0; }
+.journey-panel .usage-kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.journey-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.journey-tools label { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.journey-tools select { min-height: 44px; max-width: 100%; }
+.journey-panel .usage-table-wrap td, .journey-panel .usage-table-wrap th { white-space: nowrap; }
+.journey-panel .usage-table-wrap th[scope="row"] { white-space: normal; text-align: left; min-width: 140px; }
+.journey-sub { margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.journey-panel ul.journey-explain { margin: 6px 0 0; padding-left: 18px; }
+@media (max-width: 700px) {
+  .journey-tools { width: 100%; min-width: 0; align-items: stretch; }
+  .journey-tools > :is(label, button, select) { width: 100%; min-width: 0; }
+  .journey-tools label { flex-direction: column; align-items: stretch; }
+  .journey-tools :is(input, select) { width: 100%; min-width: 0; min-height: 44px; font-size: 16px; }
+  .journey-panel .usage-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .journey-panel .usage-kpi { overflow-wrap: anywhere; }
+}
+@media (max-width: 360px) {
+  .journey-panel .usage-kpis { grid-template-columns: minmax(0, 1fr); }
+}

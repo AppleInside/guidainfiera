@@ -1,0 +1,143 @@
+'use client';
+
+import { useState } from 'react';
+import { useSignOut, useUser } from '@/lib/auth';
+import { Link } from '@/lib/router';
+import { ChevronLeft } from 'lucide-react';
+import './profile-sync-panel.css';
+
+type ProfileSyncPanelProps = {
+  status: string;
+  error: string | null;
+  guestHasData: boolean;
+  onImportGuest: () => void;
+  onRetry: () => void;
+  onDelete: () => Promise<void>;
+};
+
+const STATUS_LABELS: Record<string, { label: string; tone: string }> = {
+  loading: { label: 'Caricamento dei dati salvati…', tone: 'pending' },
+  syncing: { label: 'Sincronizzazione in corso…', tone: 'pending' },
+  synced: { label: 'Dati sincronizzati su questo account', tone: 'ok' },
+  offline: { label: 'Sei offline: le modifiche restano sul dispositivo e verranno sincronizzate al ritorno della connessione', tone: 'warn' },
+  error: { label: 'Sincronizzazione non riuscita', tone: 'error' },
+};
+
+export function ProfileSyncPanel({ status, error, guestHasData, onImportGuest, onRetry, onDelete }: ProfileSyncPanelProps) {
+  const { isLoaded, isSignedIn, user } = useUser();
+  const signOut = useSignOut();
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteMsg, setDeleteMsg] = useState<string | null>(null);
+  const [imported, setImported] = useState(false);
+
+  const info = STATUS_LABELS[status] ?? { label: status, tone: 'pending' };
+  const isError = status === 'error' || !!error;
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    setDeleteMsg(null);
+    try {
+      await onDelete();
+      setDeleteMsg('Dati sincronizzati eliminati. Il tuo account resta attivo.');
+      setConfirming(false);
+    } catch {
+      setDeleteMsg('Eliminazione non riuscita. Riprova tra poco.');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <section className="psp" aria-labelledby="psp-title">
+      <div className="psp-top">
+        <Link href="/la-mia-fiera" className="psp-back">
+          <ChevronLeft size={20} strokeWidth={1.8} aria-hidden="true" />
+          <span>La mia fiera</span>
+        </Link>
+      </div>
+      <h1 id="psp-title" className="psp-title">Ritrova la tua fiera su ogni dispositivo</h1>
+
+      {!isLoaded ? (
+        <div className="psp-card" aria-busy="true">
+          <div className="psp-skel" /><div className="psp-skel short" />
+        </div>
+      ) : !isSignedIn ? (
+        <div className="psp-card">
+          <h2 className="psp-h2">Accedi o crea un profilo</h2>
+          <p className="psp-text">
+            Se l’organizzazione lo ha abilitato, nella pagina di accesso troverai anche l’opzione Google.
+          </p>
+          <div className="psp-actions">
+            <Link href="/sign-in" className="psp-btn psp-primary">Accedi</Link>
+            <Link href="/sign-up" className="psp-btn psp-secondary">Crea un profilo</Link>
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="psp-card">
+            <p className="psp-label">Connesso come</p>
+            <p className="psp-email">{user?.primaryEmailAddress?.emailAddress ?? 'Account senza email'}</p>
+            <div className={`psp-status tone-${isError ? 'error' : info.tone}`} role="status" aria-live="polite">
+              <span className="psp-dot" aria-hidden="true" />
+              <span>{isError ? STATUS_LABELS.error.label : info.label}</span>
+            </div>
+            {error && <p className="psp-error" role="alert">{error}</p>}
+            {isError && (
+              <button type="button" className="psp-btn psp-secondary" onClick={onRetry}>Riprova la sincronizzazione</button>
+            )}
+          </div>
+
+          {guestHasData && (
+            <div className="psp-card">
+              <h2 className="psp-h2">Dati su questo dispositivo</h2>
+              <p className="psp-text">
+                Hai salvato elementi senza account. Importandoli verranno uniti a quelli del profilo: nulla di già sincronizzato viene sovrascritto.
+              </p>
+              <button type="button" className="psp-btn psp-primary" disabled={imported || status !== 'synced'}
+                onClick={() => { onImportGuest(); setImported(true); }}>
+                {imported ? 'Importazione avviata' : 'Unisci al mio profilo'}
+              </button>
+              {status !== 'synced' && !imported && <p className="psp-text">Attendi la sincronizzazione prima di importare.</p>}
+            </div>
+          )}
+
+          <div className="psp-management-actions" role="group" aria-label="Azioni profilo">
+            <button type="button" className="psp-btn psp-secondary"
+              onClick={() => signOut({ redirectUrl: '/' })}>
+              Esci dal profilo
+            </button>
+            {!confirming ? (
+              <button type="button" className="psp-btn psp-danger-ghost" onClick={() => { setConfirming(true); setDeleteMsg(null); }}>
+                Elimina i dati sincronizzati
+              </button>
+            ) : (
+              <div className="psp-confirm" role="alertdialog" aria-labelledby="psp-confirm-t" aria-describedby="psp-confirm-d">
+                <p id="psp-confirm-t" className="psp-confirm-title">Eliminare i dati dal cloud?</p>
+                <p id="psp-confirm-d" className="psp-text">
+                  Verranno cancellati visitati, preferiti, assaggi e valutazioni salvati online.
+                  Il tuo account resta attivo e potrai continuare ad accedere.
+                </p>
+                <div className="psp-actions">
+                  <button type="button" className="psp-btn psp-danger" disabled={deleting} onClick={handleDelete}>
+                    {deleting ? 'Eliminazione…' : 'Sì, elimina'}
+                  </button>
+                  <button type="button" className="psp-btn psp-secondary" disabled={deleting} onClick={() => setConfirming(false)}>
+                    Annulla
+                  </button>
+                </div>
+              </div>
+            )}
+            {deleteMsg && <p className="psp-text" role="status">{deleteMsg}</p>}
+          </div>
+        </>
+      )}
+
+      <p className="psp-foot">
+        <Link href="/privacy" className="psp-link">Informativa privacy</Link>
+      </p>
+    </section>
+  );
+}
+
+export default ProfileSyncPanel;

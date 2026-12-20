@@ -1,0 +1,14 @@
+.admin-search-queries { margin-block: 14px; min-width: 0; }
+.admin-search-queries > p { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.admin-search-queries label { display: grid; gap: 6px; margin-block: 14px; font-size: 13px; font-weight: 700; }
+.admin-search-queries input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--ink); }
+.admin-search-queries table { table-layout: fixed; }
+.admin-search-queries th:first-child { width: 50%; overflow-wrap: anywhere; }
+.admin-query-pages { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; font-size: 13px; }
+.admin-query-pages button { min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--burgundy); background: var(--surface); font-weight: 700; }
+.admin-query-pages button:disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 700px) {
+  .admin-search-queries input { font-size: 16px; }
+  .admin-search-queries table { min-width: 420px; }
+  .admin-query-pages { flex-wrap: wrap; }
+}

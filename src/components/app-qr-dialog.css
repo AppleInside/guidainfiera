@@ -1,0 +1,40 @@
+.app-qr-dialog {
+  width: min(400px, calc(100vw - 32px));
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 32px);
+  padding: 30px 22px 24px;
+  gap: 14px;
+  border-radius: 20px;
+  background: var(--surface);
+  text-align: center;
+}
+.app-qr-title { margin: 0; color: var(--burgundy); font-size: 25px; font-weight: 700; }
+.app-qr-description { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.app-qr-code { width: min(280px, 100%); margin-inline: auto; background: white; border-radius: 8px; }
+.app-qr-code svg { display: block; width: 100%; height: auto; }
+.app-qr-link { display: inline-flex; min-height: 44px; justify-content: center; align-items: center; color: var(--burgundy); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.app-qr-dialog > button:not(.app-share-back) { min-width: 44px; min-height: 44px; top: 3px; right: 3px; display: grid; place-items: center; }
+.app-share-options { display: grid; gap: 12px; }
+.app-share-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 78px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+  color: var(--burgundy);
+  text-decoration: none;
+  text-align: left;
+  font-weight: 700;
+}
+.app-share-option > svg { flex: 0 0 auto; }
+.app-share-option span { display: grid; gap: 4px; }
+.app-share-option small { font-size: 12px; font-weight: 400; color: var(--muted); }
+.app-share-whatsapp { border-color: #B8D9C4; background: #EFF8F2; color: #17623A; }
+.app-share-option:hover { border-color: currentColor; }
+.app-share-back { display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 44px; border: 0; background: transparent; color: var(--burgundy); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) {
+  .app-qr-dialog { animation: none !important; transition: none !important; }
+}
