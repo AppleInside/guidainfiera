@@ -546,7 +546,7 @@ function Home() {
               pageTitle
             />
             <footer className="legal-disclaimer personal-page-disclaimer" data-testid="legal-disclaimer">
-              Guida ai Vignaioli in Fiera è un’app indipendente e non ufficiale.{' '}
+              Guida ai Vignaioli in Fiera è un’app indipendente.{' '}
               <button className="analytics-preferences-link" type="button" onClick={analytics.reopen} data-testid="button-analytics-preferences">
                 Preferenze statistiche
               </button>
@@ -717,7 +717,7 @@ function Home() {
             )}
 
             <footer className="legal-disclaimer" data-testid="legal-disclaimer">
-              Guida ai Vignaioli in Fiera è un’app indipendente e non ufficiale.{' '}
+              Guida ai Vignaioli in Fiera è un’app indipendente.{' '}
               <button className="analytics-preferences-link" type="button" onClick={analytics.reopen} data-testid="button-analytics-preferences">
                 Preferenze statistiche
               </button>
