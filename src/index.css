@@ -46,7 +46,7 @@ a { color: inherit; }
   z-index: -1;
   inset: -12px;
   content: '';
-  background: url('/images/mercato-fivi-bologna.jpg') center 48% / cover no-repeat;
+  background: url('/images/vignaioli-in-fiera.jpg') center 48% / cover no-repeat;
   filter: blur(8px) brightness(.56);
   pointer-events: none;
 }
@@ -1401,7 +1401,7 @@ a { color: inherit; }
   z-index: -1;
   inset: -12px;
   content: '';
-  background: url('/images/mercato-fivi-bologna.jpg') center 48% / cover no-repeat;
+  background: url('/images/vignaioli-in-fiera.jpg') center 48% / cover no-repeat;
   filter: blur(8px) brightness(.56);
   pointer-events: none;
 }

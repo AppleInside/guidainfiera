@@ -90,7 +90,7 @@ export function AdminJourneyPanel({ days }: { days: number }) {
         </button>
       </div>
       <div className="journey-tools">
-        <label>Edizione <select aria-label="Edizione"><option value={editionId}>FIVI Bologna 2026</option></select></label>
+        <label>Edizione <select aria-label="Edizione"><option value={editionId}>Bologna 2026</option></select></label>
         <label><input type="checkbox" checked={includeTests} onChange={e => setIncludeTests(e.target.checked)} /> Includi eventi di test nel report</label>
         <label><input type="checkbox" checked={testMode} onChange={e => { setAnalyticsTest(e.target.checked); setTestMode(isAnalyticsTest()); }} /> Segna come test le prossime attività di questo browser</label>
       </div>
@@ -99,7 +99,7 @@ export function AdminJourneyPanel({ days }: { days: number }) {
         <strong>Come leggere questi dati</strong>
         <ul className="journey-explain">
           <li>Solo nuovi dati pseudonimi di browser che hanno dato il consenso: nulla è ricostruito dal passato.</li>
-          <li>Edizione: FIVI Bologna 2026. I record precedenti senza edizione restano conservati, ma non sono attribuiti a questa edizione. Test esclusi salvo scelta esplicita; le prove storiche non possono essere riconosciute retroattivamente.</li>
+          <li>Edizione: Bologna 2026. I record precedenti senza edizione restano conservati, ma non sono attribuiti a questa edizione. Test esclusi salvo scelta esplicita; le prove storiche non possono essere riconosciute retroattivamente.</li>
           <li>L’ora usata è quella dell’azione, dichiarata dal dispositivo; l’ora di ricezione è registrata separatamente dal server. Un orologio del telefono errato può influire sul dato. Una quota visibile è un campione al raggiungimento di almeno un secondo continuo, non il tempo totale di lettura. La posizione è 1-based: banco nella ricerca, vino nella lista del banco.</li>
           <li>Si contano browser, non persone: una persona può usare più browser o dispositivi.</li>
           <li>Sono azioni registrate nell’app, non lo stato attuale dei preferiti né visite fisiche verificate.</li>

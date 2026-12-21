@@ -45,7 +45,7 @@ import { PwaInstallPrompt } from '@/components/pwa-install-prompt';
 import { useAnalyticsConsent } from '@/hooks/use-analytics-consent';
 import { useSearchQueryAnalytics } from '@/hooks/use-search-query-analytics';
 import { useSearchViewport } from '@/hooks/use-search-viewport';
-import dataset from '@/data/fivi-data.json';
+import dataset from '@/data/catalogo.json';
 import { matchingWinesFirst, normalizeWineQuery, wineMatchesQuery } from '@/lib/wine-search';
 import { hasSubmittedFeedback, markFeedbackSubmitted } from '@/lib/feedback-preference';
 import { sendJourneyEvent, setJourneySearchContext } from '@/lib/journey-tracking';
@@ -546,7 +546,7 @@ function Home() {
               pageTitle
             />
             <footer className="legal-disclaimer personal-page-disclaimer" data-testid="legal-disclaimer">
-              Guida ai Vignaioli in Fiera è un’app indipendente, non ufficiale e non autorizzata da FIVI.{' '}
+              Guida ai Vignaioli in Fiera è un’app indipendente e non ufficiale.{' '}
               <button className="analytics-preferences-link" type="button" onClick={analytics.reopen} data-testid="button-analytics-preferences">
                 Preferenze statistiche
               </button>
@@ -717,7 +717,7 @@ function Home() {
             )}
 
             <footer className="legal-disclaimer" data-testid="legal-disclaimer">
-              Guida ai Vignaioli in Fiera è un’app indipendente, non ufficiale e non autorizzata da FIVI.{' '}
+              Guida ai Vignaioli in Fiera è un’app indipendente e non ufficiale.{' '}
               <button className="analytics-preferences-link" type="button" onClick={analytics.reopen} data-testid="button-analytics-preferences">
                 Preferenze statistiche
               </button>

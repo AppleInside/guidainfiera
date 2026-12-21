@@ -5,7 +5,7 @@ import '@/index.css';
 
 export const metadata: Metadata = {
   title: 'Guida ai Vignaioli in Fiera',
-  description: 'Trova rapidamente i banchi FIVI 2026 cercando per vino, vignaiolo o regione. Consulta padiglione, corsia, stand e vini censiti.',
+  description: 'Trova tutti i banchi in fiera cercando per vino, vignaiolo o regione. Consulta padiglione, corsia, stand e vini censiti.',
   robots: { index: true, follow: true },
   manifest: '/manifest.webmanifest',
   icons: {
@@ -15,13 +15,13 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, statusBarStyle: 'black', title: 'Guida ai Vignaioli' },
   openGraph: {
     title: 'Guida ai Vignaioli in Fiera',
-    description: 'Trova rapidamente i banchi FIVI 2026 cercando per vino, vignaiolo o regione.',
+    description: 'Trova tutti i banchi in fiera cercando per vino, vignaiolo o regione.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Guida ai Vignaioli in Fiera',
-    description: 'Trova rapidamente i banchi FIVI 2026 cercando per vino, vignaiolo o regione.',
+    description: 'Trova tutti i banchi in fiera cercando per vino, vignaiolo o regione.',
   },
 };
 

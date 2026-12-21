@@ -2,9 +2,9 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // Il catalogo (src/data/fivi-data.json) è grande: va incluso nelle funzioni API che lo usano.
+  // Il catalogo (src/data/catalogo.json) è grande: va incluso nelle funzioni API che lo usano.
   outputFileTracingIncludes: {
-    '/api/**': ['./src/data/fivi-data.json'],
+    '/api/**': ['./src/data/catalogo.json'],
   },
   serverExternalPackages: ['pg', 'mqtt'],
   async headers() {

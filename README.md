@@ -1,6 +1,6 @@
 # Guida ai Vignaioli in Fiera
 
-Web app (PWA) per orientarsi al **Mercato dei Vini FIVI 2026**: si cerca per vino, vignaiolo o regione
+Web app (PWA) per orientarsi al **Mercato dei Vini 2026**: si cerca per vino, vignaiolo o regione
 e si trovano subito padiglione, corsia, stand e vini censiti di ogni banco.
 
 ## Piattaforme utilizzate
@@ -14,7 +14,7 @@ e si trovano subito padiglione, corsia, stand e vini censiti di ogni banco.
 
 ## Funzionalità
 
-- **Ricerca e consultazione** dei vignaioli espositori e dei loro vini (dati in `src/data/fivi-data.json`).
+- **Ricerca e consultazione** dei vignaioli espositori e dei loro vini (dati in `src/data/catalogo.json`).
 - **La mia fiera**: preferiti e percorso personale, salvati nel browser e sincronizzati sul profilo
   per chi accede.
 - **Account** con Supabase Auth: email e password, Google facoltativo.
@@ -148,7 +148,7 @@ openapi.yaml    specifica delle API
 
 ## Origine del progetto
 
-L'app nasce come progetto Replit ("FIVI GuidaInFiera") ed è stata convertita in un'unica app Next.js:
+L'app nasce come progetto Replit ("GuidaInFiera") ed è stata convertita in un'unica app Next.js:
 
 | Replit | Next.js |
 |---|---|

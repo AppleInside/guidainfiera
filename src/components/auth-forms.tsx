@@ -32,7 +32,7 @@ const callbackUrl = (next: string) =>
 function AuthCard({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
     <div className="auth-card">
-      <img className="auth-logo" src="/fivi-admin-mark.svg" alt="" width={40} height={40} />
+      <img className="auth-logo" src="/guidainfiera-mark.svg" alt="" width={40} height={40} />
       <h1 className="auth-title">{title}</h1>
       {subtitle && <p className="auth-subtitle">{subtitle}</p>}
       {children}

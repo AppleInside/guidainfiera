@@ -13,7 +13,7 @@ export function PrivacyPage() {
         <h2>Gestore e contatti</h2>
         <p>Per informazioni sul trattamento e per esercitare i tuoi diritti, contatta il gestore di Guidainfiera:
           {' '}<a href="mailto:an.mindmash@gmail.com">an.mindmash@gmail.com</a>.
-          Guidainfiera è un’app indipendente, non ufficiale e non autorizzata da FIVI.</p>
+          Guidainfiera è un’app indipendente e non ufficiale.</p>
         <h2>Uso senza profilo</h2>
         <p>Preferiti, produttori visitati, vini assaggiati e valutazioni sono salvati nel browser.
           Non vengono sincronizzati con un account finché non accedi e scegli di importarli.

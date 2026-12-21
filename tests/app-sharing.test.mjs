@@ -7,9 +7,9 @@ test('app sharing opens WhatsApp with an introduction and the public app URL', (
   const url = new URL(appWhatsAppShareUrl);
   assert.equal(url.origin, 'https://wa.me');
   assert.equal(url.searchParams.get('text'), appShareMessage);
-  assert.ok(appShareMessage.startsWith('Vai alla fiera FIVI?'));
+  assert.ok(appShareMessage.startsWith('Vai in fiera?'));
   assert.ok(appShareMessage.includes('Cerca vini e vignaioli'));
-  assert.ok(appShareMessage.includes('guida indipendente, non ufficiale FIVI'));
+  assert.ok(appShareMessage.includes('guida indipendente e non ufficiale'));
   const shared = new URL(appShareMessage.split('\n').at(-1));
   assert.equal(shared.origin, 'https://guidainfiera.it');
   assert.equal(shared.searchParams.get('utm_source'), 'whatsapp');

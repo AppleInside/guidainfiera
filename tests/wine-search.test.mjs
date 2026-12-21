@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { matchingWinesFirst, wineMatchesQuery } from '../src/lib/wine-search.ts';
 
-const catalog = JSON.parse(readFileSync(new URL('../src/data/fivi-data.json', import.meta.url)));
+const catalog = JSON.parse(readFileSync(new URL('../src/data/catalogo.json', import.meta.url)));
 const wine = (overrides = {}) => ({
   name: 'Vino', grapes: '', appellation: '', type: '', classification: '', ...overrides,
 });

@@ -22,12 +22,12 @@ function createDb(): Database {
   return drizzle(pool, { schema });
 }
 
-const globalForDb = globalThis as unknown as { __fiviDb?: Database };
+const globalForDb = globalThis as unknown as { __guidainfieraDb?: Database };
 
 /** Connessione creata alla prima query (non durante la build). */
 function getDb(): Database {
-  globalForDb.__fiviDb ??= createDb();
-  return globalForDb.__fiviDb;
+  globalForDb.__guidainfieraDb ??= createDb();
+  return globalForDb.__guidainfieraDb;
 }
 
 export const db = new Proxy({} as Database, {

@@ -1,4 +1,4 @@
-import catalogue from "@/data/fivi-data.json";
+import catalogue from "@/data/catalogo.json";
 
 export const normalize = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "")
   .replace(/[’‘`´]/g, "'").toLocaleLowerCase("it-IT");

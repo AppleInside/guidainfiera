@@ -6,7 +6,7 @@ import { currentStates } from "./journey-state";
 
 const item = (label: string, value: number, unit: string, detail = ""): ReportItem => ({ label, value, unit, detail });
 const notes = [
-  "Solo browser consenzienti dell’edizione FIVI Bologna 2026; prove riconosciute escluse. Un browser non è una persona unica.",
+  "Solo browser consenzienti dell’edizione Bologna 2026; prove riconosciute escluse. Un browser non è una persona unica.",
   "Copertura massima: ultimi 180 giorni disponibili, non necessariamente l’intera edizione. Nessun dato storico ricostruito.",
   "Ricerche: solo conferma con Cerca o azione su un risultato. Le vecchie ricerche registrate dopo una pausa non sono incluse.",
   "Stato corrente osservato: ultima fotografia completa ricevuta da ogni browser, anche vuota. Non è lo stato in tempo reale dei telefoni disconnessi.",
@@ -147,5 +147,5 @@ export function buildReportProducts(input: JourneyEvent[], now = new Date()): Re
       },
     };
   });
-  return { edition: "FIVI Bologna 2026", generatedAt: now.toISOString(), pre, post, exhibitors };
+  return { edition: "Bologna 2026", generatedAt: now.toISOString(), pre, post, exhibitors };
 }
