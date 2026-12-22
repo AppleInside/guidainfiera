@@ -17,11 +17,12 @@ e si trovano subito padiglione, corsia, stand e vini censiti di ogni banco.
 - **Ricerca e consultazione** dei vignaioli espositori e dei loro vini (dati in `src/data/catalogo.json`).
 - **La mia fiera**: preferiti e percorso personale, salvati nel browser e sincronizzati sul profilo
   per chi accede.
-- **Account** con Supabase Auth: email e password, Google facoltativo.
+- **Account** con Supabase Auth: email e password, oppure accesso con Google.
 - **Condivisione**: QR code dell'app e invio di un produttore via WhatsApp.
 - **Installabile come app** (PWA con service worker, attivo solo in produzione).
 - **Statistiche anonime** (solo con consenso): utilizzo, ricerche, risultati visualizzati, percorsi in fiera.
-- **Area admin** (`/admin`) con statistiche, ricerche effettuate, segnalazioni sui prodotti e
+- **Pareri scritti** dagli utenti nell'app, anonimi, letti nell'area admin.
+- **Area admin** (`/admin`) con pareri, statistiche, ricerche effettuate, segnalazioni sui prodotti e
   configurazione MQTT.
 
 ## Stack
@@ -98,9 +99,18 @@ Nello stesso progetto Supabase:
    dei membri del team Supabase** e pochissime email l'ora. Per gli utenti veri configura un SMTP
    (es. Brevo, o la casella email di Hostinger) in *Authentication → Emails → SMTP Settings*. Senza SMTP
    gli utenti non ricevono la conferma della registrazione né il recupero password.
-4. **Google (facoltativo)** – *Authentication → Sign In / Providers → Google*: inserisci Client ID e
-   Secret creati su Google Cloud Console (con il redirect URI indicato da Supabase), poi imposta
-   `NEXT_PUBLIC_AUTH_GOOGLE=true`.
+4. **Google** – l'accesso con Google è configurato tramite **Google Cloud Console**
+   ([console.cloud.google.com](https://console.cloud.google.com)), progetto con client OAuth di tipo
+   *Applicazione web*:
+   - *API e servizi → Schermata consenso OAuth*: tipo Esterno, nome "Guida in Fiera";
+   - *API e servizi → Credenziali → ID client OAuth*: tra gli *URI di reindirizzamento autorizzati* c'è
+     il callback indicato da Supabase (`https://<id-progetto>.supabase.co/auth/v1/callback`);
+   - in Supabase, *Authentication → Sign In / Providers → Google*: attivo, con Client ID e Client Secret
+     del client OAuth;
+   - `NEXT_PUBLIC_AUTH_GOOGLE=true` (su Vercel e in `.env.local`), poi *Redeploy*: le variabili
+     `NEXT_PUBLIC_` entrano nel codice al momento del build.
+
+   Con Google l'email risulta già verificata: l'account admin può entrare direttamente.
 5. **Admin** – registra subito il tuo account con l'email indicata in `ADMIN_EMAIL` e confermala:
    `/admin` si apre solo per quell'email verificata. Se disattivi "Confirm email", registra l'account
    admin per primo, così nessun altro può usare quell'indirizzo.
