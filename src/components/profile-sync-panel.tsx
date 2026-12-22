@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useSignOut, useUser } from '@/lib/auth';
 import { Link } from '@/lib/router';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, LogOut, Trash2 } from 'lucide-react';
 import './profile-sync-panel.css';
 
 type ProfileSyncPanelProps = {
@@ -55,6 +55,12 @@ export function ProfileSyncPanel({ status, error, guestHasData, onImportGuest, o
           <ChevronLeft size={20} strokeWidth={1.8} aria-hidden="true" />
           <span>La mia fiera</span>
         </Link>
+        {isLoaded && isSignedIn && (
+          <button type="button" className="psp-logout" onClick={() => signOut({ redirectUrl: '/' })}>
+            <LogOut size={17} strokeWidth={2} aria-hidden="true" />
+            <span>Esci</span>
+          </button>
+        )}
       </div>
       <h1 id="psp-title" className="psp-title">La tua fiera, ovunque</h1>
 
@@ -103,12 +109,9 @@ export function ProfileSyncPanel({ status, error, guestHasData, onImportGuest, o
           )}
 
           <div className="psp-management-actions" role="group" aria-label="Azioni profilo">
-            <button type="button" className="psp-btn psp-secondary"
-              onClick={() => signOut({ redirectUrl: '/' })}>
-              Esci dal profilo
-            </button>
             {!confirming ? (
-              <button type="button" className="psp-btn psp-danger-ghost" onClick={() => { setConfirming(true); setDeleteMsg(null); }}>
+              <button type="button" className="psp-delete-link" onClick={() => { setConfirming(true); setDeleteMsg(null); }}>
+                <Trash2 size={14} strokeWidth={2} aria-hidden="true" />
                 Elimina i dati sincronizzati
               </button>
             ) : (
