@@ -278,7 +278,7 @@ function Home() {
   const [feedbackDialog, setFeedbackDialog] = useState<'rating' | 'rating-thanks' | 'opinion-ask' | 'opinion-write' | 'opinion-thanks' | null>(null);
   // Free-text opinion, saved anonymously and read in the admin panel.
   const [opinionText, setOpinionText] = useState('');
-  const [opinionStatus, setOpinionStatus] = useState<'idle' | 'sending' | 'error' | 'throttled'>('idle');
+  const [opinionStatus, setOpinionStatus] = useState<'idle' | 'sending' | 'error' | 'server' | 'throttled'>('idle');
   const [opinionFlying, setOpinionFlying] = useState(false);
   const sendOpinion = async () => {
     const message = opinionText.trim();
@@ -288,14 +288,14 @@ function Home() {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!reduced) setOpinionFlying(true);
     const flight = new Promise((resolve) => window.setTimeout(resolve, reduced ? 0 : 950));
-    let outcome: 'ok' | 'error' | 'throttled' = 'error';
+    let outcome: 'ok' | 'error' | 'server' | 'throttled' = 'error';
     try {
       const res = await fetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message }),
       });
-      outcome = res.ok ? 'ok' : res.status === 429 ? 'throttled' : 'error';
+      outcome = res.ok ? 'ok' : res.status === 429 ? 'throttled' : 'server';
     } catch {
       outcome = 'error';
     }
@@ -1010,6 +1010,7 @@ function Home() {
                   <span className="feedback-opinion-count" aria-hidden="true">{opinionText.length}/{OPINION_MAX_LENGTH}</span>
                 </div>
                 {opinionStatus === 'error' && <p className="feedback-opinion-error" role="alert">Invio non riuscito. Controlla la connessione e riprova.</p>}
+                {opinionStatus === 'server' && <p className="feedback-opinion-error" role="alert">Il parere non è stato salvato per un problema del servizio. Riprova tra poco.</p>}
                 {opinionStatus === 'throttled' && <p className="feedback-opinion-error" role="alert">Hai già inviato diversi pareri: riprova tra qualche minuto.</p>}
                 <div className="feedback-mail-actions">
                   <button
