@@ -7,7 +7,7 @@ import {
   type AnalyticsRow,
 } from '@workspace/api-client-react';
 import { useSignOut, useUser } from '@/lib/auth';
-import { ArrowLeft, ArrowUp, CircleAlert, Download, LogOut, RefreshCw, ServerCog } from 'lucide-react';
+import { ChevronLeft, ChevronUp, CircleAlert, Download, LogOut, RefreshCw, ServerCog } from 'lucide-react';
 import { Link } from '@/lib/router';
 import { AdminUsagePanel, AdminAnalyticsReset } from '@/components/admin-usage-panel';
 import { Button } from '@/components/ui/button';
@@ -172,7 +172,7 @@ function AdminShell({ children }: { children: ReactNode }) {
               width={1065} height={219} alt="Guida in Fiera — Torna alla guida" />
           </Link>
           <Link className="admin-back-link" href="/" data-testid="link-back-to-guide">
-            <ArrowLeft size={16} aria-hidden="true" />
+            <ChevronLeft size={16} aria-hidden="true" />
             Torna alla guida
           </Link>
         </header>
@@ -546,7 +546,7 @@ export default function AdminPage() {
             behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
           })}
         >
-          <ArrowUp size={20} strokeWidth={2.2} aria-hidden="true" />
+          <ChevronUp size={20} strokeWidth={2.2} aria-hidden="true" />
         </button>
       )}
     </AdminShell>

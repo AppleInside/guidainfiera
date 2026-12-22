@@ -1,12 +1,18 @@
 'use client';
 
+import { ChevronLeft } from 'lucide-react';
 import { Link } from '@/lib/router';
 import '@/components/profile-sync-panel.css';
 
 export function PrivacyPage() {
   return (
     <main className="app-shell"><div className="wrap"><article className="psp privacy-policy">
-      <Link className="psp-back" href="/">Torna alla guida</Link>
+      <div className="psp-top">
+        <Link className="psp-back" href="/">
+          <ChevronLeft size={20} strokeWidth={1.8} aria-hidden="true" />
+          <span>Torna alla guida</span>
+        </Link>
+      </div>
       <h1 className="psp-title">Privacy e dati salvati</h1>
       <p className="psp-lead">Informativa aggiornata il 27 ottobre 2026. La guida è utilizzabile senza account e senza statistiche.</p>
       <section className="psp-card">

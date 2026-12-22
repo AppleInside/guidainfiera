@@ -42,8 +42,6 @@
 .psp-confirm-title { margin: 0; color: var(--burgundy-dark); font-weight: 700; }
 .psp-skel { height: 18px; border-radius: 6px; background: var(--surface-deep); animation: psp-pulse 1.2s ease-in-out infinite; }
 .psp-skel.short { width: 60%; }
-.psp-foot { margin: 4px 0 0; text-align: center; }
-.psp-link { display: inline-flex; min-height: 44px; align-items: center; color: var(--surface); font-size: 14px; font-weight: 700; text-underline-offset: 3px; }
 @keyframes psp-pulse { 50% { opacity: .45; } }
 @media (max-width: 380px) { .psp-actions { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .psp-dot, .psp-skel { animation: none !important; } }

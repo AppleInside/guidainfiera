@@ -1,11 +1,11 @@
 'use client';
 
-import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useUser } from '@/lib/auth';
 import { SignInForm, SignUpForm } from '@/components/auth-forms';
 import {
-  ArrowLeft,
-  ArrowUp,
+  ChevronLeft,
+  ChevronUp,
   ChevronDown,
   Ban,
   Check,
@@ -583,7 +583,7 @@ function Home() {
                 data-testid="button-back-to-search"
                 onClick={() => setLocation('/')}
               >
-                <ArrowLeft size={18} strokeWidth={2} aria-hidden="true" />
+                <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
                 <span>Torna alla ricerca</span>
               </button>
               {!isSignedIn && (
@@ -817,7 +817,7 @@ function Home() {
             behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
           })}
         >
-          <ArrowUp size={20} strokeWidth={2.2} aria-hidden="true" />
+          <ChevronUp size={20} strokeWidth={2.2} aria-hidden="true" />
         </button>
       )}
         <Dialog
@@ -1036,6 +1036,7 @@ function ProducerCard({
   // re-lays out the grid). Opening is animated in CSS.
   const winesRef = useRef<HTMLDivElement | null>(null);
   const collapsingRef = useRef(false);
+  const collapseTopRef = useRef<number | null>(null);
   const handleToggleExpanded = () => {
     const el = winesRef.current;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1046,15 +1047,29 @@ function ProducerCard({
     el.style.flex = 'none';
     el.style.overflow = 'hidden';
     void el.offsetHeight;
-    el.style.transition = 'height .24s cubic-bezier(.4, 0, .2, 1), opacity .18s ease';
+    el.style.transition = 'height .17s cubic-bezier(.4, 0, .2, 1), opacity .12s ease';
     el.style.height = '0px';
     el.style.opacity = '0';
     window.setTimeout(() => {
-      for (const prop of ['height', 'flex', 'overflow', 'transition', 'opacity']) el.style.removeProperty(prop);
-      collapsingRef.current = false;
+      // Keep the inline styles until the card is really closed (cleared in the
+      // layout effect below), otherwise the full list flashes back for a frame.
+      collapseTopRef.current = cardRef.current?.getBoundingClientRect().top ?? null;
       onToggleExpanded();
-    }, 240);
+    }, 170);
   };
+  useLayoutEffect(() => {
+    if (isExpanded) return;
+    const el = winesRef.current;
+    if (el) for (const prop of ['height', 'flex', 'overflow', 'transition', 'opacity']) el.style.removeProperty(prop);
+    collapsingRef.current = false;
+    // The grid re-flows once closed (2 columns on desktop): keep the card where it was on screen.
+    const before = collapseTopRef.current;
+    collapseTopRef.current = null;
+    const card = cardRef.current;
+    if (before === null || !card) return;
+    const shift = card.getBoundingClientRect().top - before;
+    if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: 'auto' });
+  }, [isExpanded]);
 
   // Animate only what just changed: the wine just marked as tasted, the stars just set.
   const [justTasted, setJustTasted] = useState<string | null>(null);
@@ -1458,6 +1473,16 @@ export function HomeForIdentity() {
   return <Home key={user?.id ?? 'guest'} />;
 }
 
+/** Way out of the login/sign-up pages: back to La mia fiera if that is where you came from, otherwise to the guide. */
+function AuthBackLink({ returnToList }: { returnToList: boolean }) {
+  return (
+    <Link className="auth-back" href={returnToList ? '/la-mia-fiera' : '/'} data-testid="link-auth-back">
+      <ChevronLeft size={20} strokeWidth={1.8} aria-hidden="true" />
+      <span>{returnToList ? 'La mia fiera' : 'Torna alla guida'}</span>
+    </Link>
+  );
+}
+
 export function SignInPage() {
   const params = new URLSearchParams(window.location.search);
   const admin = params.get('admin') === '1';
@@ -1465,6 +1490,7 @@ export function SignInPage() {
   const destination = admin ? '/admin' : returnToList ? '/la-mia-fiera' : '/profilo';
   return (
     <div className="auth-page">
+      <AuthBackLink returnToList={returnToList} />
       <SignInForm destination={destination} allowSignUp={!admin} returnToList={returnToList} />
       <p className="auth-privacy-note">L’account è facoltativo e serve a sincronizzare le tue liste. <Link href="/privacy">Informativa privacy</Link></p>
     </div>
@@ -1475,6 +1501,7 @@ export function SignUpPage() {
   const returnToList = new URLSearchParams(window.location.search).get('return') === 'la-mia-fiera';
   return (
     <div className="auth-page">
+      <AuthBackLink returnToList={returnToList} />
       <SignUpForm returnToList={returnToList} />
       <p className="auth-privacy-note">Registrandoti richiedi il profilo per sincronizzare le tue liste, non acconsenti alle statistiche. <Link href="/privacy">Informativa privacy</Link></p>
     </div>

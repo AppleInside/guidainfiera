@@ -1347,10 +1347,13 @@ a { color: inherit; }
 .analytics-consent-accept:hover { background: var(--burgundy-dark); }
 
 .auth-page {
+  position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 440px);
+  justify-content: center;
   min-height: 100dvh;
   place-items: center;
-  padding: 28px 16px;
+  padding: calc(max(28px, env(safe-area-inset-top)) + 56px) 16px 28px;
   background:
     radial-gradient(ellipse at 50% 0%, rgba(193, 209, 25, .15), transparent 42%),
     var(--warm);
@@ -1516,6 +1519,7 @@ a { color: inherit; }
 .privacy-policy h2:first-child { margin-top: 0; }
 .privacy-policy p { font-size: 14px; line-height: 1.65; }
 .privacy-policy a { text-decoration: underline; }
+.privacy-policy a.psp-back { text-decoration: none; }
 .admin-wrap :where(section, article, .admin-top-grid, .admin-tab-panel, .admin-panel-heading > div) { min-width: 0; }
 .admin-header { display: flex; min-height: 58px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
 .admin-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--burgundy); text-decoration: none; }
@@ -1906,6 +1910,9 @@ html:has(.app-shell.search-compact), html:has(.app-shell.search-compact) body { 
 /* ---- Light page transitions: search <-> La mia fiera / profilo ---- */
 @keyframes view-in-forward { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
 @keyframes view-in-back { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+/* The slide must never widen the page: on mobile a wider page makes the browser zoom out for a moment
+   (the whole UI "resizes"). overflow-x: clip cuts it without creating a scroll container, so sticky still works. */
+.app-shell { overflow-x: clip; }
 /* "backwards": no transform is left on .wrap once done, so sticky/fixed children behave normally. */
 .wrap.view-enter-forward { animation: view-in-forward .34s cubic-bezier(.22, 1, .36, 1) backwards; }
 .wrap.view-enter-back { animation: view-in-back .34s cubic-bezier(.22, 1, .36, 1) backwards; }
@@ -1917,10 +1924,10 @@ html:has(.app-shell.search-compact), html:has(.app-shell.search-compact) body { 
 /* Opening: the list fades in and the wines follow one after the other (first 9 staggered). */
 @keyframes wines-open { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 @keyframes wine-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.producer-card.is-expanded .card-wines { animation: wines-open .3s cubic-bezier(.22, 1, .36, 1) backwards; }
+.producer-card.is-expanded .card-wines { animation: wines-open .2s cubic-bezier(.22, 1, .36, 1) backwards; }
 .producer-card.is-expanded .wine-item {
-  animation: wine-in .32s cubic-bezier(.22, 1, .36, 1) backwards;
-  animation-delay: calc(80ms + var(--i, 0) * 32ms);
+  animation: wine-in .22s cubic-bezier(.22, 1, .36, 1) backwards;
+  animation-delay: calc(30ms + var(--i, 0) * 18ms);
 }
 /* Just marked as tasted: the button bounces and the check pops in. */
 .wine-tasted-button.just-tasted { animation: tasted-pop .34s cubic-bezier(.22, 1, .36, 1); }
@@ -2004,3 +2011,25 @@ html:has(.app-shell.search-compact), html:has(.app-shell.search-compact) body { 
 .search-back-home:focus-visible { outline: none; }
 .search-back-home:focus-visible span { outline: 3px solid var(--lime); outline-offset: 4px; border-radius: 2px; }
 @keyframes back-home-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Back button on login / sign-up, same look as the other "back" buttons. */
+.auth-back {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  left: 16px;
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--burgundy);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color .18s ease;
+}
+.auth-back svg { flex-shrink: 0; }
+.auth-back:hover { border-color: var(--burgundy); }

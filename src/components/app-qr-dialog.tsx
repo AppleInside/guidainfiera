@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowLeft, MessageCircle, QrCode } from 'lucide-react';
+import { ChevronLeft, MessageCircle, QrCode } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { publicAppUrl } from '@/lib/sharing-footer';
@@ -54,7 +54,7 @@ export function AppQrDialog({
           {publicAppUrl.replace('https://', '')}
         </a>
         <button className="app-share-back" type="button" onClick={() => setShowQr(false)}>
-          <ArrowLeft size={18} aria-hidden="true" /> Altre opzioni
+          <ChevronLeft size={18} aria-hidden="true" /> Altre opzioni
         </button>
           </>
         ) : (

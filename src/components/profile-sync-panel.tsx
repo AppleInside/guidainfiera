@@ -56,7 +56,7 @@ export function ProfileSyncPanel({ status, error, guestHasData, onImportGuest, o
           <span>La mia fiera</span>
         </Link>
       </div>
-      <h1 id="psp-title" className="psp-title">Ritrova la tua fiera su ogni dispositivo</h1>
+      <h1 id="psp-title" className="psp-title">La tua fiera, ovunque</h1>
 
       {!isLoaded ? (
         <div className="psp-card" aria-busy="true">
@@ -133,9 +133,6 @@ export function ProfileSyncPanel({ status, error, guestHasData, onImportGuest, o
         </>
       )}
 
-      <p className="psp-foot">
-        <Link href="/privacy" className="psp-link">Informativa privacy</Link>
-      </p>
     </section>
   );
 }
