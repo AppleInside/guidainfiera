@@ -6,7 +6,10 @@ import { getSupabase } from '@/lib/supabase/client';
 import { Link, useLocation } from '@/lib/router';
 import './auth-forms.css';
 
-const googleEnabled = process.env.NEXT_PUBLIC_AUTH_GOOGLE === 'true';
+// Tolerant on purpose: "true", "TRUE", " true", "\"true\"" or "1" typed in the Vercel dashboard all count.
+const googleEnabled = ['true', '1', 'yes', 'si', 'sì'].includes(
+  (process.env.NEXT_PUBLIC_AUTH_GOOGLE ?? '').trim().replace(/^["']|["']$/g, '').trim().toLowerCase(),
+);
 
 function messageFor(error: AuthError | Error | null): string {
   if (!error) return '';
