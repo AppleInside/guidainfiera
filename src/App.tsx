@@ -924,7 +924,7 @@ function Home() {
                       wineRatingTimer.current = null;
                       saveWineRating(rating);
                       setWineRatingPick(null);
-                    }, (rating - 1) * 90 + 750);
+                    }, (rating - 1) * 50 + 520);
                   }}
                 >
                   <Star size={30} strokeWidth={1.8} aria-hidden="true" />
@@ -1052,12 +1052,16 @@ function ProducerCard({
     return () => window.clearTimeout(timer);
   }, [tastedWines]);
   const [ratedPulse, setRatedPulse] = useState(0);
+  const [ratedFrom, setRatedFrom] = useState(0);
   const prevRatingRef = useRef(rating);
   useEffect(() => {
     if (prevRatingRef.current === rating) return;
+    setRatedFrom(prevRatingRef.current);
     prevRatingRef.current = rating;
     if (rating > 0) setRatedPulse((n) => n + 1);
   }, [rating]);
+  // Lowering the rating: the removed stars empty one by one (top first), then the new last one shines.
+  const ratingLowered = ratedPulse > 0 && ratedFrom > rating;
 
   return (
     <article
@@ -1134,15 +1138,16 @@ function ProducerCard({
             <div className="producer-rating-control">
               <span className="producer-rating-label">Valuta il vignaiolo</span>
               <div
-                className={`producer-rating-stars ${ratedPulse ? (ratedPulse % 2 ? 'rated-a' : 'rated-b') : ''}`}
+                className={`producer-rating-stars ${ratedPulse ? (ratedPulse % 2 ? 'rated-a' : 'rated-b') : ''} ${ratingLowered ? 'lowered' : ''}`}
+                style={{ '--leave': ratingLowered ? ratedFrom - rating : 0 } as CSSProperties}
                 role="group"
                 aria-label={`Valuta ${producer.name} da 1 a 5 stelle`}
               >
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
                     key={star}
-                    className={`producer-rating-star ${star <= rating ? 'active' : ''} ${star === rating ? 'is-last' : ''}`}
-                    style={{ '--i': star - 1 } as CSSProperties}
+                    className={`producer-rating-star ${star <= rating ? 'active' : ''} ${star === rating ? 'is-last' : ''} ${ratingLowered && star > rating && star <= ratedFrom ? 'leaving' : ''}`}
+                    style={{ '--i': star - 1, '--j': ratedFrom - star } as CSSProperties}
                     type="button"
                     aria-label={`${star} ${star === 1 ? 'stella' : 'stelle'}`}
                     aria-pressed={rating === star}
