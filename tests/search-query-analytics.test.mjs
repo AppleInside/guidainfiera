@@ -69,7 +69,7 @@ test('admin separates intentional searches, openings and impressions and keeps r
   assert.match(admin, /groupRows\(rows, 'producer_direct_search', 'count'\)/);
   assert.match(admin, /groupRows\(rows, 'producer_open', 'count'\)/);
   assert.match(admin, /groupRows\(rows, 'producer_search', 'count'\)/);
-  assert.ok(admin.indexOf('<AdminAnalyticsReset />') > admin.indexOf('title="Medie dei vini più basse (esplorative)"'));
+  assert.ok(admin.indexOf('<AdminAnalyticsReset />') > admin.indexOf('title="Medie dei vini più basse (indicative)"'));
   const panel = readFileSync(new URL('../src/components/admin-usage-panel.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(panel, /Tempo attivo totale/);
   assert.match(panel, /stats\.seconds \/ stats\.opens/);

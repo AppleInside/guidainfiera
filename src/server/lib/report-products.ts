@@ -12,7 +12,7 @@ const notes = [
   "Stato corrente osservato: ultima fotografia completa ricevuta da ogni browser, anche vuota. Non è lo stato in tempo reale dei telefoni disconnessi.",
   "La prima fotografia può includere elementi salvati in precedenza: non prova quando sono stati aggiunti. La cronologia conta invece le modifiche osservate.",
   "Visite e assaggi sono dichiarati nell’app: non attestano ingressi fisici, acquisti o vendite. Un’esposizione non prova lettura, interesse o scoperta.",
-  "Dati esplorativi e non rappresentativi dell’intero pubblico. Medie delle valutazioni correnti visibili da 3 browser: soglia di cautela, non solidità statistica.",
+  "Dati indicativi: non rappresentano tutto il pubblico. Medie delle valutazioni correnti visibili da 3 browser: soglia di cautela, non solidità statistica.",
 ];
 const wineProducer = (id: string) => {
   const wine = wineById.get(id);

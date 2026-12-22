@@ -188,7 +188,7 @@ function TopItems({
   title,
   rows,
   emptyLabel,
-  eyebrow = 'Conteggi esplorativi · non persone uniche',
+  eyebrow = 'Numero di azioni · una persona può contare più volte',
 }: {
   title: string;
   rows: MetricRow[];
@@ -372,7 +372,6 @@ export default function AdminPage() {
         <div>
           <p className="admin-eyebrow">Pannello privato</p>
           <h1>Statistiche della guida</h1>
-          <p>Conteggi aggregati, non persone uniche. Con il consenso aggiornato colleghiamo le attività mediante un codice casuale del browser limitato all’edizione, non un account.</p>
         </div>
         <Button
           className="admin-secondary-button admin-sign-out"
@@ -437,7 +436,7 @@ export default function AdminPage() {
             <AdminReportProducts />
             <AdminSearchQueries rows={rows} />
             <p className="admin-tab-note">
-              Dati esplorativi: questi sono conteggi di eventi, non persone uniche né classifiche rappresentative.
+              Questi numeri contano le azioni fatte nell’app, non le persone: la stessa persona può contare più volte. Arrivano solo da chi ha accettato le statistiche.
               Aggiunte, rimozioni e voti in questa sezione sono cronologia delle modifiche, non stato corrente.
               I voti ripetuti possono incidere sulle medie storiche: per i voti correnti deduplicati e i preferiti osservati usa i prodotti report qui sotto.
               Le ricerche per nome, le aperture, le esposizioni a schermo e le inclusioni storiche sono misure distinte.
@@ -506,18 +505,18 @@ export default function AdminPage() {
             </section>
 
             <div className="admin-top-grid">
-              <TopItems title="Regioni selezionate" rows={topRegions} emptyLabel="Nessuna regione selezionata." />
-              <TopItems title="Aggiunte ai visitati per vignaiolo" rows={topVisited} emptyLabel="Nessuna visita segnata." />
-              <TopItems title="Aggiunte ai preferiti per vignaiolo" rows={topFavorites} emptyLabel="Nessun preferito aggiunto." />
-              <TopItems title="Aggiunte agli assaggiati per vino" rows={topTasted} emptyLabel="Nessun assaggio segnato." />
+              <TopItems title="Regioni selezionate" eyebrow="Volte in cui è stata scelta · non persone diverse" rows={topRegions} emptyLabel="Nessuna regione selezionata." />
+              <TopItems title="Aggiunte ai visitati per vignaiolo" eyebrow="Volte in cui è stato segnato «Visitato»" rows={topVisited} emptyLabel="Nessuna visita segnata." />
+              <TopItems title="Aggiunte ai preferiti per vignaiolo" eyebrow="Volte in cui è stato salvato" rows={topFavorites} emptyLabel="Nessun preferito aggiunto." />
+              <TopItems title="Aggiunte agli assaggiati per vino" eyebrow="Volte in cui è stato segnato «Assaggiato»" rows={topTasted} emptyLabel="Nessun assaggio segnato." />
               <TopItems title="Vignaioli cercati per nome" eyebrow="Ricerche intenzionali · non apparizioni generiche" rows={topSearchedProducers} emptyLabel="Nessuna ricerca per nome registrata dal nuovo rilevamento." />
               <TopItems title="Vignaioli più aperti" eyebrow="Aperture della lista vini · esclusa la chiusura" rows={topOpenedProducers} emptyLabel="Nessuna apertura registrata dal nuovo rilevamento." />
               <TopItems title="Esposizioni dei vignaioli a schermo" eyebrow="≥50% per ≥1 secondo · non persone o letture" rows={topExposedProducers} emptyLabel="Nessuna esposizione registrata dal nuovo rilevamento." />
               <TopItems title="Esposizioni dei vini a schermo" eyebrow="Lista aperta · ≥50% per ≥1 secondo" rows={topExposedWines} emptyLabel="Nessuna esposizione registrata dal nuovo rilevamento." />
               <TopItems title="Vignaioli più votati" rows={topVotedProducers} eyebrow="Numero di valutazioni" emptyLabel="Nessuna valutazione di vignaiolo registrata." />
               <TopItems title="Vini più votati" rows={topVotedWines} eyebrow="Numero di valutazioni" emptyLabel="Nessuna valutazione di vino registrata." />
-              <TopItems title="Medie dei vini più alte (esplorative)" rows={bestWines} eyebrow={`Campione limitato · almeno ${minimumVotesForWineRanking} voti`} emptyLabel={`Servono almeno ${minimumVotesForWineRanking} voti per mostrare una media.`} />
-              <TopItems title="Medie dei vini più basse (esplorative)" rows={worstWines} eyebrow={`Campione limitato · almeno ${minimumVotesForWineRanking} voti`} emptyLabel={`Servono almeno ${minimumVotesForWineRanking} voti per mostrare una media.`} />
+              <TopItems title="Medie dei vini più alte (indicative)" rows={bestWines} eyebrow={`Campione limitato · almeno ${minimumVotesForWineRanking} voti`} emptyLabel={`Servono almeno ${minimumVotesForWineRanking} voti per mostrare una media.`} />
+              <TopItems title="Medie dei vini più basse (indicative)" rows={worstWines} eyebrow={`Campione limitato · almeno ${minimumVotesForWineRanking} voti`} emptyLabel={`Servono almeno ${minimumVotesForWineRanking} voti per mostrare una media.`} />
             </div>
             <section aria-label="Inclusioni storiche nei risultati">
               <h3>Inclusioni nei risultati — rilevamento precedente</h3>

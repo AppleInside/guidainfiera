@@ -83,7 +83,7 @@ export function AdminJourneyPanel({ days }: { days: number }) {
   return (
     <section className="journey-panel" aria-label="Percorso dei browser" data-testid="panel-admin-journey">
       <div className="admin-panel-heading">
-        <div><p className="admin-eyebrow">Dati pseudonimi con consenso · esplorativi</p><h2>Percorso nella fiera</h2></div>
+        <div><p className="admin-eyebrow">Solo chi ha accettato le statistiche · senza nomi</p><h2>Percorso nella fiera</h2></div>
         <button className="admin-secondary-button admin-export-button" type="button" disabled={empty || q.isFetching}
           onClick={() => downloadCsv(report, days, includeTests)} data-testid="button-journey-csv">
           <Download size={16} aria-hidden="true" /> Scarica CSV
@@ -106,7 +106,7 @@ export function AdminJourneyPanel({ days }: { days: number }) {
           <li>Valgono solo per il periodo osservato ({days} giorni{report.from ? `, dal ${report.from.slice(0, 10).split('-').reverse().join('/')}` : ''}) e per la fiera: {report.fair}.</li>
         </ul>
       </div>
-      <p className="usage-note" data-testid="text-journey-low-sample">Dati esplorativi ({nf.format(report.browsers)} browser consenzienti): non rappresentano tutti i visitatori della fiera. Non esiste una soglia che renda automaticamente solida una classifica.</p>
+      <p className="usage-note" data-testid="text-journey-low-sample">Dati da {nf.format(report.browsers)} browser che hanno accettato le statistiche: non sono tutti i visitatori della fiera, quindi le classifiche sono solo indicative.</p>
 
       <div className="usage-kpis">
         {[
