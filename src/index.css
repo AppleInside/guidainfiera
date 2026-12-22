@@ -1736,6 +1736,16 @@ a { color: inherit; }
   background: var(--line);
   pointer-events: none;
 }
+.menu-item > svg, .menu-item-end > svg { flex: 0 0 auto; opacity: .85; }
+.menu-item-end { display: inline-flex; align-items: center; gap: 10px; }
+.menu-item-secondary {
+  min-height: 46px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+.menu-item-group-start { margin-top: 8px; }
+.menu-item.menu-item-group-start::before { top: -7px; left: 4px; right: 4px; height: 2px; background: var(--surface-deep); }
 .menu-item:hover, .menu-item:focus-visible { background: var(--warm); }
 .menu-item:focus-visible { outline: 3px solid var(--lime); outline-offset: -3px; }
 @keyframes menu-in { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { Menu, Share2, X } from 'lucide-react';
+import { Bookmark, CircleHelp, Menu, Share2, ShieldCheck, Star, UserRound, X } from 'lucide-react';
 import { AppQrDialog } from '@/components/app-qr-dialog';
 import { Link } from '@/lib/router';
 
@@ -82,9 +82,6 @@ export function HomeHeader({ basePath, count, hidden, onOpenPersonal, onOpenIntr
         </button>
         {open && (
           <nav className="menu-panel" id={menuId} aria-label="Menu principale">
-            <Link className="menu-item" href="/profilo" onClick={() => setOpen(false)}>
-              Profilo e sincronizzazione
-            </Link>
             <button
               ref={firstItemRef}
               className="menu-item"
@@ -93,13 +90,18 @@ export function HomeHeader({ basePath, count, hidden, onOpenPersonal, onOpenIntr
               onClick={() => { setOpen(false); onOpenPersonal(); }}
             >
               <span>La mia fiera</span>
-              <span className="personal-count">{count}</span>
+              <span className="menu-item-end">
+                <span className="personal-count">{count}</span>
+                <Bookmark size={19} aria-hidden="true" />
+              </span>
             </button>
-            <button className="menu-item" type="button" data-testid="menu-intro-guide" onClick={() => { setOpen(false); onOpenIntro(); }}>
-              <span>Guida rapida</span>
-            </button>
+            <Link className="menu-item" href="/profilo" onClick={() => setOpen(false)}>
+              <span>Profilo e sincronizzazione</span>
+              <UserRound size={19} aria-hidden="true" />
+            </Link>
             <button className="menu-item" type="button" data-testid="menu-fair-survey" onClick={() => { setOpen(false); onOpenSurvey(); }}>
-              <span>La tua esperienza in fiera</span>
+              <span>Lascia una recensione</span>
+              <Star size={19} aria-hidden="true" />
             </button>
             <button
               className="menu-item"
@@ -111,7 +113,14 @@ export function HomeHeader({ basePath, count, hidden, onOpenPersonal, onOpenIntr
               <span>Condividi</span>
               <Share2 size={19} aria-hidden="true" />
             </button>
-            <Link className="menu-item" href="/privacy" onClick={() => setOpen(false)}>Privacy</Link>
+            <button className="menu-item menu-item-secondary menu-item-group-start" type="button" data-testid="menu-intro-guide" onClick={() => { setOpen(false); onOpenIntro(); }}>
+              <span>Guida rapida</span>
+              <CircleHelp size={18} aria-hidden="true" />
+            </button>
+            <Link className="menu-item menu-item-secondary" href="/privacy" onClick={() => setOpen(false)}>
+              <span>Privacy</span>
+              <ShieldCheck size={18} aria-hidden="true" />
+            </Link>
           </nav>
         )}
       </div>
