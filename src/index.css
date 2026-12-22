@@ -201,6 +201,7 @@ a { color: inherit; }
 }
 .admin-shortcut:hover { border-color: var(--burgundy); background: #FCFAF7; }
 .admin-shortcut:active { transform: scale(.99); }
+.admin-entry { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; }
 .personal-list-toggle:hover,
 .personal-list-toggle.active { border-color: var(--burgundy); background: #FCFAF7; }
 .personal-list-toggle:active { transform: scale(.99); }

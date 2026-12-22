@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { Bookmark, CircleHelp, FileText, Menu, Share2, ShieldCheck, Star, UserRound, X } from 'lucide-react';
+import { Bookmark, CircleHelp, FileText, LayoutDashboard, Menu, Share2, ShieldCheck, Star, UserRound, X } from 'lucide-react';
 import { AppQrDialog } from '@/components/app-qr-dialog';
 import { Link } from '@/lib/router';
+import { useIsAdmin } from '@/hooks/use-is-admin';
 
 type HomeHeaderProps = {
   basePath: string;
@@ -17,6 +18,7 @@ type HomeHeaderProps = {
 export function HomeHeader({ basePath, count, hidden, onOpenPersonal, onOpenIntro, onOpenSurvey }: HomeHeaderProps) {
   const [open, setOpen] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
+  const isAdmin = useIsAdmin();
   const menuId = useId();
   const rootRef = useRef<HTMLElement | null>(null);
   const toggleRef = useRef<HTMLButtonElement | null>(null);
@@ -67,6 +69,12 @@ export function HomeHeader({ basePath, count, hidden, onOpenPersonal, onOpenIntr
       </a>
       <div className="topbar-actions">
         <button className="admin-shortcut" type="button" data-testid="button-open-intro" onClick={onOpenIntro}>Guida rapida</button>
+        {isAdmin && (
+          <Link className="admin-shortcut admin-entry" href="/admin" data-testid="link-admin">
+            <LayoutDashboard size={17} strokeWidth={2} aria-hidden="true" />
+            <span>Amministrazione</span>
+          </Link>
+        )}
         <button className="personal-list-toggle" type="button" data-testid="button-toggle-personal-list" onClick={onOpenPersonal}>
           <span className="personal-list-toggle-copy"><span>La mia fiera</span></span>
           <span className="personal-count" data-testid="text-personal-count">{count}</span>
@@ -100,6 +108,12 @@ export function HomeHeader({ basePath, count, hidden, onOpenPersonal, onOpenIntr
                 <Bookmark size={19} aria-hidden="true" />
               </span>
             </button>
+            {isAdmin && (
+              <Link className="menu-item" href="/admin" data-testid="menu-admin" onClick={() => setOpen(false)}>
+                <span>Amministrazione</span>
+                <LayoutDashboard size={19} aria-hidden="true" />
+              </Link>
+            )}
             <Link className="menu-item" href="/profilo" onClick={() => setOpen(false)}>
               <span>Profilo e sincronizzazione</span>
               <UserRound size={19} aria-hidden="true" />
