@@ -34,11 +34,11 @@ test('favorite magnifier searches the selected name without removing the favorit
   assert.deepEqual(searches, [producer.name]);
 });
 
-test('favorite search replaces the query, dismisses focus and returns home', () => {
+test('favorite search hands the query to the home, dismisses focus and returns home', () => {
   const list = elements.find((node) => attribute(node, 'onSearchProducer'));
   const calls = [];
   callback(list, 'onSearchProducer', {
-    handleQueryChange: (value) => calls.push(['query', value]),
+    requestHomeSearch: (value) => calls.push(['query', value]),
     setSearchFocused: (value) => calls.push(['focus', value]),
     setLocation: (value) => calls.push(['route', value]),
     sendJourneyEvent: () => {},

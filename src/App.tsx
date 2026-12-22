@@ -279,6 +279,7 @@ type HomeView = 'home' | 'personal' | 'profile';
 let lastHomeView: HomeView | null = null;
 // Search requested from "La mia fiera": the home is a new instance, so it is handed over here.
 let pendingHomeSearch: string | null = null;
+const requestHomeSearch = (value: string) => { pendingHomeSearch = value; };
 const viewEnterClass = (from: HomeView | null, to: HomeView) => {
   if (!from || from === to) return '';
   return to === 'home' ? 'view-enter-back' : 'view-enter-forward';
@@ -692,7 +693,7 @@ function Home() {
               onRemoveFavorite={(key) => togglePersonalValue('favorites', key, 'producer_favorite', producerDirectory.get(key)?.name ?? key)}
               onSearchProducer={(producerName) => {
                 sendJourneyEvent({ kind: 'favorite_reopen', entityId: analyticsEntityId(producerKey({ name: producerName })) });
-                pendingHomeSearch = producerName;
+                requestHomeSearch(producerName);
                 setSearchFocused(false);
                 setLocation('/');
               }}
