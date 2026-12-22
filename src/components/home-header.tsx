@@ -54,7 +54,12 @@ export function HomeHeader({ basePath, count, hidden, onOpenPersonal, onOpenIntr
   return (
     <>
     <header className={`topbar ${hidden ? 'is-hidden' : ''}`} ref={rootRef}>
-      <a className="brand" href={`${basePath}/` || '/'} data-testid="link-home">
+      <a className="brand" href={`${basePath}/` || '/'} data-testid="link-home" onClick={(event) => {
+        // Already on the home: no reload, just go back to the top. Ctrl/⌘-click still opens a new tab.
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }}>
         <h1 className="brand-name has-logo">
           <img className="brand-logo" src={`${basePath}/guidainfiera-logo-dark.png?v=2`}
             width={1065} height={219} alt="Guida in Fiera" />
