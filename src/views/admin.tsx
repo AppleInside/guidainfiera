@@ -370,18 +370,8 @@ export default function AdminPage() {
     <AdminShell>
       <section className="admin-intro">
         <div>
-          <p className="admin-eyebrow">Pannello privato</p>
           <h1>Statistiche della guida</h1>
         </div>
-        <Button
-          className="admin-secondary-button admin-sign-out"
-          type="button"
-          onClick={() => void signOut({ redirectUrl: '/' })}
-          data-testid="button-admin-sign-out"
-        >
-          <LogOut size={16} aria-hidden="true" />
-          Esci
-        </Button>
       </section>
 
       <section className="admin-tab-panel">

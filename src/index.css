@@ -1466,15 +1466,16 @@ a { color: inherit; }
 .admin-shell .admin-intro h1 { color: var(--surface); text-shadow: 0 2px 12px rgba(0, 0, 0, .65); }
 .admin-shell .admin-intro > div > p:last-child { color: rgba(248, 246, 242, .9); }
 .admin-shell .admin-intro .admin-eyebrow { color: rgba(248, 246, 242, .82); }
-.admin-shell .admin-main-panel-heading .admin-eyebrow,
-.admin-shell .admin-main-panel-heading h2 { color: var(--surface); }
-.admin-shell .admin-panel-tabs { border-color: rgba(248, 246, 242, .4); }
-.admin-shell .admin-panel-tab:not(.active) { color: rgba(248, 246, 242, .9); }
-.admin-shell .admin-panel-tab:not(.active):hover { color: var(--surface); }
-.admin-shell .admin-tab-note,
-.admin-shell .admin-period,
-.admin-shell .admin-loading { color: rgba(248, 246, 242, .9); }
-.admin-shell .admin-footer { border-color: rgba(248, 246, 242, .4); color: rgba(248, 246, 242, .82); }
+/* Everything below the title sits on one light layer: headings and notes between the cards stay readable over the photo. */
+.admin-shell .admin-tab-panel {
+  padding: 22px;
+  border: 1px solid rgba(248, 246, 242, .5);
+  border-radius: 22px;
+  background: rgba(240, 236, 229, .96);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .28);
+}
+.admin-shell .admin-wrap > .admin-loading { color: var(--surface); text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+.admin-shell .admin-footer { border-color: rgba(248, 246, 242, .4); color: rgba(248, 246, 242, .88); text-shadow: 0 1px 6px rgba(0, 0, 0, .7); }
 .admin-wrap { width: min(1160px, calc(100% - 40px)); min-width: 0; margin: 0 auto; padding: 24px 0 40px; }
 .personal-login-button {
   display: inline-flex;
@@ -1666,6 +1667,7 @@ a { color: inherit; }
   .analytics-consent { inset-inline: 10px; bottom: max(10px, env(safe-area-inset-bottom, 0px)); gap: 10px; width: calc(100% - 20px); padding: 15px; }
   .analytics-consent-actions button { flex: 1; }
   .admin-wrap { width: calc(100% - 28px); padding-top: 15px; }
+  .admin-shell .admin-tab-panel { padding: 14px; border-radius: 18px; }
   .admin-intro { align-items: flex-start; }
   .admin-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .admin-metric { min-height: 100px; padding: 12px; }
