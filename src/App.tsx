@@ -281,6 +281,14 @@ function Home() {
   const [feedbackDialog, setFeedbackDialog] = useState<'rating' | 'rating-thanks' | 'email-opt-in' | null>(null);
   const [feedbackRating, setFeedbackRating] = useState<number | null>(null);
   const [wineRatingTarget, setWineRatingTarget] = useState<WineRecord | null>(null);
+  // Stars picked in the "Quanto ti è piaciuto?" dialog: shown filling in sequence before saving.
+  const [wineRatingPick, setWineRatingPick] = useState<number | null>(null);
+  const wineRatingTimer = useRef<number | null>(null);
+  const cancelWineRatingPick = () => {
+    if (wineRatingTimer.current !== null) window.clearTimeout(wineRatingTimer.current);
+    wineRatingTimer.current = null;
+    setWineRatingPick(null);
+  };
   const [surveyOpen, setSurveyOpen] = useState(false);
   const analytics = useAnalyticsConsent();
   const feedbackPanelVisible = showFeedbackPanel && analytics.consent === 'accepted';
@@ -875,7 +883,7 @@ function Home() {
         <Dialog
           open={wineRatingTarget !== null}
           onOpenChange={(open) => {
-            if (!open) setWineRatingTarget(null);
+            if (!open) { cancelWineRatingPick(); setWineRatingTarget(null); }
           }}
         >
           <DialogContent className="feedback-dialog-content" data-testid="dialog-wine-rating">
@@ -887,7 +895,7 @@ function Home() {
                   : 'Scegli una valutazione da 1 a 5 stelle, oppure senza stelle.'}
               </DialogDescription>
             </DialogHeader>
-            <div className="feedback-star-picker" role="group" aria-label="Valuta questo vino da 1 a 5 stelle">
+            <div className={`feedback-star-picker ${wineRatingPick ? 'rated-a' : ''}`} role="group" aria-label="Valuta questo vino da 1 a 5 stelle">
               <button
                 className="feedback-star-button feedback-star-none"
                 type="button"
@@ -901,11 +909,23 @@ function Home() {
               {[1, 2, 3, 4, 5].map((rating) => (
                 <button
                   key={rating}
-                  className="feedback-star-button"
+                  className={`feedback-star-button ${wineRatingPick && rating <= wineRatingPick ? 'active' : ''} ${rating === wineRatingPick ? 'is-last' : ''}`}
+                  style={{ '--i': rating - 1 } as CSSProperties}
                   type="button"
                   aria-label={`${rating} ${rating === 1 ? 'stella' : 'stelle'}`}
+                  aria-pressed={wineRatingPick === rating}
                   data-testid={`button-wine-rating-${rating}`}
-                  onClick={() => saveWineRating(rating)}
+                  onClick={() => {
+                    if (wineRatingPick !== null) return;
+                    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { saveWineRating(rating); return; }
+                    setWineRatingPick(rating);
+                    // Let the stars fill and the last one shine, then save and close.
+                    wineRatingTimer.current = window.setTimeout(() => {
+                      wineRatingTimer.current = null;
+                      saveWineRating(rating);
+                      setWineRatingPick(null);
+                    }, (rating - 1) * 90 + 750);
+                  }}
                 >
                   <Star size={30} strokeWidth={1.8} aria-hidden="true" />
                 </button>

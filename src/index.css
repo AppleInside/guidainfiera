@@ -1036,7 +1036,10 @@ a { color: inherit; }
   background: transparent;
   color: #B8B4AD;
 }
-.producer-rating-star:hover, .producer-rating-star:focus-visible { background: rgba(211, 154, 0, .1); color: #D39A00; }
+/* No background on tap/hover/focus: the stars sit on plain white. Only the star itself turns gold on mouse hover. */
+.producer-rating-star { -webkit-tap-highlight-color: transparent; }
+.producer-rating-star:active, .producer-rating-star:focus { background: transparent; }
+@media (hover: hover) { .producer-rating-star:hover { color: #D39A00; } }
 .producer-rating-star:focus-visible { outline: 2px solid var(--burgundy); outline-offset: 1px; }
 .producer-rating-star.active { color: #D39A00; }
 .producer-rating-star.active svg { fill: currentColor; }
@@ -1931,9 +1934,9 @@ html:has(.app-shell.search-compact), html:has(.app-shell.search-compact) body { 
 @keyframes star-shine-a { 0%, 100% { filter: none; } 40% { filter: drop-shadow(0 0 6px rgba(255, 196, 0, .95)) brightness(1.15); } }
 @keyframes star-shine-b { 0%, 100% { filter: none; } 40% { filter: drop-shadow(0 0 6px rgba(255, 196, 0, .95)) brightness(1.15); } }
 @keyframes star-burst { from { opacity: .7; transform: scale(.4); } to { opacity: 0; transform: scale(1.7); } }
-.producer-rating-stars.rated-a .producer-rating-star.active svg { animation: star-fill-a .38s cubic-bezier(.34, 1.56, .64, 1) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
+.producer-rating-stars.rated-a .producer-rating-star.active svg, .feedback-star-picker.rated-a .feedback-star-button.active svg { animation: star-fill-a .38s cubic-bezier(.34, 1.56, .64, 1) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
 .producer-rating-stars.rated-b .producer-rating-star.active svg { animation: star-fill-b .38s cubic-bezier(.34, 1.56, .64, 1) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
-.producer-rating-stars.rated-a .producer-rating-star.is-last svg {
+.producer-rating-stars.rated-a .producer-rating-star.is-last svg, .feedback-star-picker.rated-a .feedback-star-button.is-last svg {
   animation: star-fill-a .38s cubic-bezier(.34, 1.56, .64, 1) backwards, star-shine-a .9s ease-out;
   animation-delay: calc(var(--i, 0) * 90ms), calc(var(--i, 0) * 90ms + 200ms);
 }
@@ -1943,7 +1946,8 @@ html:has(.app-shell.search-compact), html:has(.app-shell.search-compact) body { 
 }
 /* Golden ring spreading from the last star. */
 .producer-rating-stars.rated-a .producer-rating-star.is-last::after,
-.producer-rating-stars.rated-b .producer-rating-star.is-last::after {
+.producer-rating-stars.rated-b .producer-rating-star.is-last::after,
+.feedback-star-picker.rated-a .feedback-star-button.is-last::after {
   content: '';
   position: absolute;
   inset: 2px;
@@ -1960,3 +1964,11 @@ html:has(.app-shell.search-compact), html:has(.app-shell.search-compact) body { 
   .wine-tasted-button.just-tasted, .wine-tasted-button.just-tasted svg,
   .producer-rating-stars .producer-rating-star svg, .producer-rating-stars .producer-rating-star::after { animation: none !important; }
 }
+
+/* "Quanto ti è piaciuto?": picked stars stay gold while they animate, before the dialog closes. */
+.feedback-star-button { position: relative; -webkit-tap-highlight-color: transparent; }
+.feedback-star-button.active { color: #D39A00; }
+.feedback-star-button.active svg { fill: #D39A00; }
+.feedback-star-picker.rated-a .feedback-star-button { pointer-events: none; }
+.feedback-star-picker.rated-a .feedback-star-button:hover,
+.feedback-star-picker.rated-a .feedback-star-button:focus-visible { transform: none; border-color: transparent; background: transparent; }
