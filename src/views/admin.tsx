@@ -223,6 +223,37 @@ function TopItems({
   );
 }
 
+const adminSections = [
+  { id: 'riepilogo', title: 'Riepilogo' },
+  { id: 'pareri', title: 'Pareri' },
+  { id: 'utilizzo', title: 'Utilizzo' },
+  { id: 'azioni', title: 'Azioni dei visitatori' },
+  { id: 'ricerche', title: 'Ricerche' },
+  { id: 'valutazioni', title: 'Valutazioni' },
+  { id: 'visibilita', title: 'Visibilità a schermo' },
+  { id: 'percorso', title: 'Percorso nella fiera' },
+  { id: 'report', title: 'Report per espositori' },
+  { id: 'gestione', title: 'Gestione dati' },
+] as const;
+type AdminSectionId = typeof adminSections[number]['id'];
+
+/** One numbered block of the admin page, reachable from the index at the top. */
+function AdminSection({ id, description, children }: { id: AdminSectionId; description?: ReactNode; children: ReactNode }) {
+  const index = adminSections.findIndex((section) => section.id === id);
+  return (
+    <section className="admin-section" id={`admin-${id}`} aria-labelledby={`admin-${id}-title`}>
+      <header className="admin-section-head">
+        <span className="admin-section-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+        <div>
+          <h2 id={`admin-${id}-title`}>{adminSections[index].title}</h2>
+          {description && <p>{description}</p>}
+        </div>
+      </header>
+      {children}
+    </section>
+  );
+}
+
 export default function AdminPage() {
   const { isLoaded, isSignedIn } = useUser();
   const signOut = useSignOut();
@@ -389,11 +420,12 @@ export default function AdminPage() {
           </section>
         ) : (
           <>
-            <div className="admin-panel-heading admin-main-panel-heading">
-              <div>
-                <p className="admin-eyebrow">Statistiche aggregate</p>
-                <h2>Statistiche</h2>
-              </div>
+            <div className="admin-toolbar">
+              <nav className="admin-section-nav" aria-label="Sezioni delle statistiche">
+                {adminSections.map((section, index) => (
+                  <a key={section.id} href={`#admin-${section.id}`}><span>{index + 1}</span>{section.title}</a>
+                ))}
+              </nav>
               <div className="admin-period-actions">
                 <label className="admin-period">
                   <span>Ultimi</span>
@@ -420,12 +452,11 @@ export default function AdminPage() {
                 </Button>
               </div>
             </div>
-            <AdminFeedbackMessages />
-            <AdminUsagePanel rows={rows} days={days} />
-            <AdminJourneyPanel days={days} />
-            <AdminReportProducts />
-            <AdminSearchQueries rows={rows} />
-            <p className="admin-tab-note">
+
+            <AdminSection id="riepilogo" description="I numeri principali del periodo scelto.">
+              <details className="admin-howto">
+                <summary>Come leggere questi numeri</summary>
+                <p>
               Questi numeri contano le azioni fatte nell’app, non le persone: la stessa persona può contare più volte. Arrivano solo da chi ha accettato le statistiche.
               Aggiunte, rimozioni e voti in questa sezione sono cronologia delle modifiche, non stato corrente.
               I voti ripetuti possono incidere sulle medie storiche: per i voti correnti deduplicati e i preferiti osservati usa i prodotti report qui sotto.
@@ -436,8 +467,8 @@ export default function AdminPage() {
               ricaricare la pagina riavvia la deduplicazione. L’esposizione non dimostra lettura o interesse.
               I dati storici non sono riclassificati. Le soglie di {minimumVotesForWineRanking} voti nelle medie dei vini sono solo filtri minimi,
               non garanzie di solidità statistica.
-            </p>
-
+                </p>
+              </details>
             <section className="admin-metric-grid" aria-label="Riepilogo statistiche">
               {[
                 { metric: 'app_open', label: 'Aperture guida', note: 'aperture con consenso, non persone uniche' },
@@ -469,7 +500,6 @@ export default function AdminPage() {
                 <small>{formatCount(appRating.totalStars)} stelle totali · {formatCount(appRating.count)} voti</small>
               </article>
             </section>
-
             <section className="admin-panel admin-rating-distribution" aria-label="Distribuzione delle stelle per l’app">
               <div className="admin-panel-heading">
                 <div>
@@ -493,23 +523,48 @@ export default function AdminPage() {
                 </div>
               )}
             </section>
+            </AdminSection>
 
-            <div className="admin-top-grid">
-              <TopItems title="Regioni selezionate" eyebrow="Volte in cui è stata scelta · non persone diverse" rows={topRegions} emptyLabel="Nessuna regione selezionata." />
-              <TopItems title="Aggiunte ai visitati per vignaiolo" eyebrow="Volte in cui è stato segnato «Visitato»" rows={topVisited} emptyLabel="Nessuna visita segnata." />
-              <TopItems title="Aggiunte ai preferiti per vignaiolo" eyebrow="Volte in cui è stato salvato" rows={topFavorites} emptyLabel="Nessun preferito aggiunto." />
-              <TopItems title="Aggiunte agli assaggiati per vino" eyebrow="Volte in cui è stato segnato «Assaggiato»" rows={topTasted} emptyLabel="Nessun assaggio segnato." />
-              <TopItems title="Vignaioli cercati per nome" eyebrow="Ricerche intenzionali · non apparizioni generiche" rows={topSearchedProducers} emptyLabel="Nessuna ricerca per nome registrata dal nuovo rilevamento." />
-              <TopItems title="Vignaioli più aperti" eyebrow="Aperture della lista vini · esclusa la chiusura" rows={topOpenedProducers} emptyLabel="Nessuna apertura registrata dal nuovo rilevamento." />
-              <TopItems title="Esposizioni dei vignaioli a schermo" eyebrow="≥50% per ≥1 secondo · non persone o letture" rows={topExposedProducers} emptyLabel="Nessuna esposizione registrata dal nuovo rilevamento." />
-              <TopItems title="Esposizioni dei vini a schermo" eyebrow="Lista aperta · ≥50% per ≥1 secondo" rows={topExposedWines} emptyLabel="Nessuna esposizione registrata dal nuovo rilevamento." />
-              <TopItems title="Vignaioli più votati" rows={topVotedProducers} eyebrow="Numero di valutazioni" emptyLabel="Nessuna valutazione di vignaiolo registrata." />
-              <TopItems title="Vini più votati" rows={topVotedWines} eyebrow="Numero di valutazioni" emptyLabel="Nessuna valutazione di vino registrata." />
-              <TopItems title="Medie dei vini più alte (indicative)" rows={bestWines} eyebrow={`Campione limitato · almeno ${minimumVotesForWineRanking} voti`} emptyLabel={`Servono almeno ${minimumVotesForWineRanking} voti per mostrare una media.`} />
-              <TopItems title="Medie dei vini più basse (indicative)" rows={worstWines} eyebrow={`Campione limitato · almeno ${minimumVotesForWineRanking} voti`} emptyLabel={`Servono almeno ${minimumVotesForWineRanking} voti per mostrare una media.`} />
-            </div>
-            <section aria-label="Inclusioni storiche nei risultati">
-              <h3>Inclusioni nei risultati — rilevamento precedente</h3>
+            <AdminSection id="pareri" description="I messaggi scritti dagli utenti in «Cosa possiamo migliorare?».">
+              <AdminFeedbackMessages />
+            </AdminSection>
+
+            <AdminSection id="utilizzo" description="Condivisioni, tempo di utilizzo e visite giorno per giorno.">
+              <AdminUsagePanel rows={rows} days={days} />
+            </AdminSection>
+
+            <AdminSection id="azioni" description="Quante volte sono state scelte regioni e segnati visitati, preferiti e assaggi.">
+              <div className="admin-top-grid">
+                <TopItems title="Regioni selezionate" eyebrow="Volte in cui è stata scelta · non persone diverse" rows={topRegions} emptyLabel="Nessuna regione selezionata." />
+                <TopItems title="Vignaioli più aperti" eyebrow="Aperture della lista vini · esclusa la chiusura" rows={topOpenedProducers} emptyLabel="Nessuna apertura registrata dal nuovo rilevamento." />
+                <TopItems title="Aggiunte ai visitati per vignaiolo" eyebrow="Volte in cui è stato segnato «Visitato»" rows={topVisited} emptyLabel="Nessuna visita segnata." />
+                <TopItems title="Aggiunte ai preferiti per vignaiolo" eyebrow="Volte in cui è stato salvato" rows={topFavorites} emptyLabel="Nessun preferito aggiunto." />
+                <TopItems title="Aggiunte agli assaggiati per vino" eyebrow="Volte in cui è stato segnato «Assaggiato»" rows={topTasted} emptyLabel="Nessun assaggio segnato." />
+              </div>
+            </AdminSection>
+
+            <AdminSection id="ricerche" description="Cosa scrivono gli utenti nella barra di ricerca e quali vignaioli cercano per nome.">
+              <AdminSearchQueries rows={rows} />
+              <div className="admin-top-grid">
+                <TopItems title="Vignaioli cercati per nome" eyebrow="Ricerche intenzionali · non apparizioni generiche" rows={topSearchedProducers} emptyLabel="Nessuna ricerca per nome registrata dal nuovo rilevamento." />
+              </div>
+            </AdminSection>
+
+            <AdminSection id="valutazioni" description="Stelle date a vignaioli e vini.">
+              <div className="admin-top-grid">
+                <TopItems title="Vignaioli più votati" rows={topVotedProducers} eyebrow="Numero di valutazioni" emptyLabel="Nessuna valutazione di vignaiolo registrata." />
+                <TopItems title="Vini più votati" rows={topVotedWines} eyebrow="Numero di valutazioni" emptyLabel="Nessuna valutazione di vino registrata." />
+                <TopItems title="Medie dei vini più alte (indicative)" rows={bestWines} eyebrow={`Campione limitato · almeno ${minimumVotesForWineRanking} voti`} emptyLabel={`Servono almeno ${minimumVotesForWineRanking} voti per mostrare una media.`} />
+                <TopItems title="Medie dei vini più basse (indicative)" rows={worstWines} eyebrow={`Campione limitato · almeno ${minimumVotesForWineRanking} voti`} emptyLabel={`Servono almeno ${minimumVotesForWineRanking} voti per mostrare una media.`} />
+              </div>
+            </AdminSection>
+
+            <AdminSection id="visibilita" description="Quali vignaioli e vini sono stati davvero visti sullo schermo.">
+              <div className="admin-top-grid">
+                <TopItems title="Esposizioni dei vignaioli a schermo" eyebrow="≥50% per ≥1 secondo · non persone o letture" rows={topExposedProducers} emptyLabel="Nessuna esposizione registrata dal nuovo rilevamento." />
+                <TopItems title="Esposizioni dei vini a schermo" eyebrow="Lista aperta · ≥50% per ≥1 secondo" rows={topExposedWines} emptyLabel="Nessuna esposizione registrata dal nuovo rilevamento." />
+              </div>
+              <h3 className="admin-subhead">Inclusioni nei risultati — rilevamento precedente</h3>
               <p className="admin-tab-note">
                 Questi conteggi includono elementi fuori schermo e vini non aperti. Non sono esposizioni né ricerche intenzionali.
                 Restano consultabili ed esportabili nel CSV, separati dalle nuove esposizioni.
@@ -519,8 +574,19 @@ export default function AdminPage() {
                 <TopItems title="Inclusioni dei vignaioli nei risultati" eyebrow="Storico · non visualizzazioni" rows={topProducerImpressions} emptyLabel="Nessuna inclusione registrata nel periodo." />
                 <TopItems title="Inclusioni dei vini nei risultati" eyebrow="Storico · non visualizzazioni" rows={topSearchedWines} emptyLabel="Nessuna inclusione registrata nel periodo." />
               </div>
-            </section>
-            <AdminAnalyticsReset />
+            </AdminSection>
+
+            <AdminSection id="percorso" description="Come si muovono nella guida i browser che hanno accettato le statistiche.">
+              <AdminJourneyPanel days={days} />
+            </AdminSection>
+
+            <AdminSection id="report" description="Riepiloghi pronti da esportare: prima e dopo la fiera, e per ogni espositore.">
+              <AdminReportProducts />
+            </AdminSection>
+
+            <AdminSection id="gestione">
+              <AdminAnalyticsReset />
+            </AdminSection>
           </>
         )}
       </section>

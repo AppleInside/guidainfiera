@@ -114,7 +114,6 @@ export function AdminReportProducts() {
       <div className="admin-panel-heading">
         <div>
           <p className="admin-eyebrow">{data.edition} · generato il {fmtTime(data.generatedAt)}</p>
-          <h2>Prodotti di report</h2>
         </div>
         <div className="journey-tools">
           <button className="admin-secondary-button admin-export-button" type="button" onClick={exportCurrent}

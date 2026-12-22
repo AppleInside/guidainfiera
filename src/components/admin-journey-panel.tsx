@@ -83,7 +83,7 @@ export function AdminJourneyPanel({ days }: { days: number }) {
   return (
     <section className="journey-panel" aria-label="Percorso dei browser" data-testid="panel-admin-journey">
       <div className="admin-panel-heading">
-        <div><p className="admin-eyebrow">Solo chi ha accettato le statistiche · senza nomi</p><h2>Percorso nella fiera</h2></div>
+        <div><p className="admin-eyebrow">Solo chi ha accettato le statistiche · senza nomi</p></div>
         <button className="admin-secondary-button admin-export-button" type="button" disabled={empty || q.isFetching}
           onClick={() => downloadCsv(report, days, includeTests)} data-testid="button-journey-csv">
           <Download size={16} aria-hidden="true" /> Scarica CSV
