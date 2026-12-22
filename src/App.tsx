@@ -9,6 +9,7 @@ import {
   ChevronDown,
   Ban,
   Check,
+  CircleCheck,
   ClipboardList,
   ExternalLink,
   Globe,
@@ -21,6 +22,7 @@ import {
   Star,
   ThumbsDown,
   ThumbsUp,
+  Wine,
   X,
 } from 'lucide-react';
 import { ErrorBoundary } from '@/components/error-boundary';
@@ -1095,8 +1097,9 @@ function ProducerCard({
                           data-testid={`button-toggle-tasted-${wineId}`}
                           onClick={() => onToggleTasted(wine)}
                         >
-                          <Check size={14} aria-hidden="true" />
-                          {tastedWines.includes(wineKey(wine)) ? 'Assaggiato' : 'Segna assaggiato'}
+                          {tastedWines.includes(wineKey(wine))
+                            ? <><CircleCheck size={15} strokeWidth={2.4} aria-hidden="true" />Assaggiato</>
+                            : <><Wine size={15} aria-hidden="true" />L’ho assaggiato</>}
                         </button>
                       </div>
                     );

@@ -1072,8 +1072,21 @@ a { color: inherit; }
   font-size: 12px;
   font-weight: 700;
 }
-.wine-tasted-button:hover,
-.wine-tasted-button.selected { border-color: var(--burgundy); color: var(--burgundy); background: #F6F2E9; }
+/* Not tasted yet: light outline. Tasted: solid burgundy, white text, check icon — clearly different, also on touch. */
+.wine-tasted-button { transition: background-color .18s ease, border-color .18s ease, color .18s ease; }
+@media (hover: hover) {
+  .wine-tasted-button:not(.selected):hover { border-color: rgba(105, 12, 25, .45); color: var(--burgundy); background: #F6F2E9; }
+}
+.wine-tasted-button.selected {
+  border-color: var(--burgundy);
+  background: var(--burgundy);
+  color: var(--surface);
+  animation: tasted-pop .28s cubic-bezier(.22, 1, .36, 1);
+}
+@media (hover: hover) {
+  .wine-tasted-button.selected:hover { border-color: var(--burgundy-dark); background: var(--burgundy-dark); }
+}
+@keyframes tasted-pop { 0% { transform: scale(.94); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
 .wine-more { margin: 0; padding: 0 20px 18px; color: var(--muted); font-size: 14px; }
 .wine-availability-note {
   display: flex;
