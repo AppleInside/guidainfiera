@@ -11,7 +11,6 @@ export const HomeView = dynamic(() => import('@/App').then((m) => m.HomeForIdent
 export const SignInView = dynamic(() => import('@/App').then((m) => m.SignInPage), { ssr: false, loading });
 export const SignUpView = dynamic(() => import('@/App').then((m) => m.SignUpPage), { ssr: false, loading });
 export const AdminView = dynamic(() => import('@/views/admin'), { ssr: false, loading });
-export const PrivacyView = dynamic(() => import('@/views/privacy').then((m) => m.PrivacyPage), { ssr: false, loading });
 export const ResetPasswordView = dynamic(() => import('@/components/auth-forms').then((m) => function ResetPasswordPage() {
   return <div className="auth-page"><m.ResetPasswordForm /></div>;
 }), { ssr: false, loading });
