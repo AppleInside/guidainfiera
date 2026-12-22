@@ -1155,6 +1155,8 @@ a { color: inherit; }
 
 @media (min-width: 1050px) {
   .result-grid:not(.has-expanded-card) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* A single result does not sit in the left column: it spans the row, as wide as the search bar. */
+  .result-grid:not(.has-expanded-card) > .producer-card:only-child { grid-column: 1 / -1; justify-self: center; width: min(100%, 930px); }
   .card-top { gap: 10px; }
   .stand-badge { min-width: 122px; padding-inline: 9px; }
 }
