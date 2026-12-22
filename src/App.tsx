@@ -768,20 +768,22 @@ function Home() {
                   <button
                     className="feedback-vote"
                     type="button"
+                    aria-label="Sì, mi è stata utile"
                     onClick={handleUsefulFeedback}
                     data-testid="feedback-useful"
                   >
-                    <ThumbsUp size={18} aria-hidden="true" />
-                    Sì, utile
+                    <ThumbsUp size={16} aria-hidden="true" />
+                    Sì
                   </button>
                   <button
                     className="feedback-vote"
                     type="button"
+                    aria-label="No, non mi è stata utile"
                     onClick={handleNotUsefulFeedback}
                     data-testid="feedback-not-useful"
                   >
-                    <ThumbsDown size={18} aria-hidden="true" />
-                    No, non utile
+                    <ThumbsDown size={16} aria-hidden="true" />
+                    No
                   </button>
                 </div>
                 <a
@@ -789,7 +791,7 @@ function Home() {
                   href={`mailto:${developerEmail}?subject=${encodeURIComponent('Suggerimento - Guida in Fiera')}`}
                   data-testid="contact-developer"
                 >
-                  <Mail size={18} aria-hidden="true" />
+                  <Mail size={15} aria-hidden="true" />
                   <span>Suggerisci</span>
                 </a>
               </section>
