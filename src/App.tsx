@@ -966,7 +966,7 @@ function Home() {
                     onClick={() => { setOpinionStatus('idle'); setFeedbackDialog('opinion-write'); }}
                   >
                     <MessageSquareText size={17} aria-hidden="true" />
-                    Sì, scrivo un parere
+                    Sì, dacci il tuo parere
                   </button>
                   <button className="feedback-dialog-button feedback-mail-skip" type="button" data-testid="button-feedback-no-email" onClick={dismissMailWithRuins}>
                     No, grazie
