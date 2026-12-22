@@ -983,7 +983,7 @@ function Home() {
                 <DialogHeader className="feedback-dialog-header feedback-mail-header">
                   <DialogTitle className="feedback-dialog-title">Il tuo parere</DialogTitle>
                   <DialogDescription className="feedback-dialog-description">
-                    Cosa ti è mancato o cosa cambieresti? Lo leggiamo noi, in forma anonima.
+                    Cosa ti è mancato o cosa cambieresti?
                   </DialogDescription>
                 </DialogHeader>
                 <div className="feedback-opinion-field">
