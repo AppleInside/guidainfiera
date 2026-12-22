@@ -495,7 +495,32 @@ function Home() {
 
   const placeholder = 'Vino, vignaiolo o regione';
   const compactSearch = searchFocused || searchResults.hasSearch;
-  const searchViewportRef = useSearchViewport(compactSearch && !showPersonalList);
+  const searchViewportRef = useSearchViewport(compactSearch && !showPersonalList, query);
+
+  // While the keyboard is open, dragging the results closes it (as native search
+  // does): Safari otherwise pans the page under the keyboard and the dock jumps.
+  useEffect(() => {
+    if (!searchFocused) return;
+    let startY: number | null = null;
+    const onStart = (event: TouchEvent) => {
+      const inDock = (event.target as Element | null)?.closest?.('.hero');
+      startY = inDock ? null : event.touches[0]?.clientY ?? null;
+    };
+    const onMove = (event: TouchEvent) => {
+      if (startY === null) return;
+      const y = event.touches[0]?.clientY ?? startY;
+      if (Math.abs(y - startY) > 8) {
+        startY = null;
+        searchInputRef.current?.blur();
+      }
+    };
+    document.addEventListener('touchstart', onStart, { passive: true });
+    document.addEventListener('touchmove', onMove, { passive: true });
+    return () => {
+      document.removeEventListener('touchstart', onStart);
+      document.removeEventListener('touchmove', onMove);
+    };
+  }, [searchFocused]);
   const searchStage = showPersonalList ? '' : compactSearch ? `search-active search-compact${searchFocused ? ' search-focused' : ''}` : 'search-idle';
 
   if (showProfile) return (

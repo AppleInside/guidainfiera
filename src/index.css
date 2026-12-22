@@ -1852,3 +1852,19 @@ html:has(.app-shell), html:has(.app-shell) body { background: #181719; }
 @media (max-width: 680px) and (prefers-reduced-motion: reduce) {
   .app-shell .hero, .app-shell .search-guidance { transition: none !important; }
 }
+
+/* ---- Compact search: the dock never covers results ---- */
+/* Cards brought into view (e.g. when expanded) stop below the search dock, with the same gap as the first result. */
+.app-shell.search-compact .producer-card,
+.app-shell.search-compact .producer-card.is-expanded {
+  scroll-margin-top: calc(var(--search-dock-height, 0px) + var(--search-viewport-top, 0px) + 10px);
+}
+.app-shell.search-compact .producer-card.is-expanded {
+  max-height: calc(100dvh - var(--search-dock-height, 0px) - 20px);
+}
+@media (max-width: 680px) {
+  /* If Safari pans the page under the keyboard the dock follows it: move the results by the same amount. */
+  .app-shell.search-compact .results-area { margin-top: var(--search-viewport-top, 0px); }
+}
+/* No rubber-band bounce while searching: it dragged the dock away from the top. */
+html:has(.app-shell.search-compact), html:has(.app-shell.search-compact) body { overscroll-behavior-y: none; }
