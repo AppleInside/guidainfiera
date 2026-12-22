@@ -972,7 +972,7 @@ function Home() {
                     No, grazie
                   </button>
                 </div>
-                <p className="feedback-mail-note">Il voto resta anonimo e conta solo se hai accettato le statistiche.</p>
+                <p className="feedback-mail-note">Il tuo voto resta anonimo.</p>
               </div>
             )}
             {feedbackDialog === 'opinion-write' && (
