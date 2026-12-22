@@ -1482,12 +1482,17 @@ export function HomeForIdentity() {
 }
 
 /** Way out of the login/sign-up pages: back to La mia fiera if that is where you came from, otherwise to the guide. */
-function AuthBackLink({ returnToList }: { returnToList: boolean }) {
+function AuthBackLink() {
+  // Same button, in the same place, as "Torna alla ricerca" in La mia fiera.
   return (
-    <Link className="auth-back" href={returnToList ? '/la-mia-fiera' : '/'} data-testid="link-auth-back">
-      <ChevronLeft size={20} strokeWidth={1.8} aria-hidden="true" />
-      <span>{returnToList ? 'La mia fiera' : 'Torna alla guida'}</span>
-    </Link>
+    <div className="auth-back-bar">
+      <header className="personal-page-header auth-back-header">
+        <Link className="personal-page-back" href="/la-mia-fiera" data-testid="link-auth-back">
+          <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
+          <span>Torna alla guida</span>
+        </Link>
+      </header>
+    </div>
   );
 }
 
@@ -1498,7 +1503,7 @@ export function SignInPage() {
   const destination = admin ? '/admin' : returnToList ? '/la-mia-fiera' : '/profilo';
   return (
     <div className="auth-page">
-      <AuthBackLink returnToList={returnToList} />
+      <AuthBackLink />
       <SignInForm destination={destination} allowSignUp={!admin} returnToList={returnToList} />
       <p className="auth-privacy-note">L’account è facoltativo e serve a sincronizzare le tue liste. <Link href="/privacy">Informativa privacy</Link></p>
     </div>
@@ -1509,7 +1514,7 @@ export function SignUpPage() {
   const returnToList = new URLSearchParams(window.location.search).get('return') === 'la-mia-fiera';
   return (
     <div className="auth-page">
-      <AuthBackLink returnToList={returnToList} />
+      <AuthBackLink />
       <SignUpForm returnToList={returnToList} />
       <p className="auth-privacy-note">Registrandoti richiedi il profilo per sincronizzare le tue liste, non acconsenti alle statistiche. <Link href="/privacy">Informativa privacy</Link></p>
     </div>

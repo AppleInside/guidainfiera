@@ -1357,7 +1357,7 @@ a { color: inherit; }
   justify-content: center;
   min-height: 100dvh;
   place-items: center;
-  padding: calc(max(28px, env(safe-area-inset-top)) + 56px) 16px 20px;
+  padding: calc(env(safe-area-inset-top, 0px) + 108px) 16px 20px;
   isolation: isolate;
   background: transparent;
 }
@@ -2038,25 +2038,16 @@ html:has(.app-shell.search-compact), html:has(.app-shell.search-compact) body { 
 .search-back-home:focus-visible span { outline: 3px solid var(--lime); outline-offset: 4px; border-radius: 2px; }
 @keyframes back-home-in { from { opacity: 0; } to { opacity: 1; } }
 
-/* Back button on login / sign-up, same look as the other "back" buttons. */
-.auth-back {
+/* Back button on login / sign-up: same header box as La mia fiera, so the button sits in the same place. */
+.auth-back-bar {
   position: absolute;
-  top: max(16px, env(safe-area-inset-top));
-  /* Same column as the profile and privacy pages (560px, centred). */
-  left: max(16px, calc(50% - 280px));
-  display: inline-flex;
-  min-height: 48px;
-  align-items: center;
-  gap: 8px;
-  padding: 0 16px;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  background: var(--surface);
-  color: var(--burgundy);
-  font-size: 15px;
-  font-weight: 700;
-  text-decoration: none;
-  transition: border-color .18s ease;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: min(1120px, calc(100% - 40px));
+  margin-inline: auto;
 }
-.auth-back svg { flex-shrink: 0; }
-.auth-back:hover { border-color: var(--burgundy); }
+.auth-back-header { margin-bottom: 0; border-bottom-color: transparent; }
+@media (max-width: 680px) {
+  .auth-back-bar { width: calc(100% - 32px); }
+}
