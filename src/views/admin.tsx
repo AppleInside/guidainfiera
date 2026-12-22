@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { AdminSearchQueries } from '@/components/admin-search-queries';
 import { AdminJourneyPanel } from '@/components/admin-journey-panel';
 import { AdminReportProducts } from '@/components/admin-report-products';
+import { AdminFeedbackMessages } from '@/components/admin-feedback-messages';
 import { escapeAnalyticsCsvCell } from '@/lib/search-query-analytics';
 
 type MetricRow = {
@@ -430,6 +431,7 @@ export default function AdminPage() {
                 </Button>
               </div>
             </div>
+            <AdminFeedbackMessages />
             <AdminUsagePanel rows={rows} days={days} />
             <AdminJourneyPanel days={days} />
             <AdminReportProducts />

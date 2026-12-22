@@ -2097,3 +2097,98 @@ html:has(.app-shell.search-compact), html:has(.app-shell.search-compact) body { 
 .feedback-thanks { animation: feedback-thanks-in .32s cubic-bezier(.22, 1, .36, 1) both; }
 @keyframes feedback-thanks-in { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .feedback-thanks { animation: none; } }
+
+/* "Vuoi esprimere un parere via email?" — centred, icon, full-width actions. */
+.feedback-mail { display: grid; justify-items: center; gap: 14px; text-align: center; }
+.feedback-mail-icon {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  border-radius: 18px;
+  background: var(--burgundy);
+  color: var(--lime);
+  box-shadow: 0 8px 18px rgba(105, 12, 25, .22);
+}
+.feedback-mail-header { text-align: center !important; justify-items: center; }
+.feedback-mail-header .feedback-dialog-title { font-size: 24px; }
+.feedback-mail-header .feedback-dialog-description { max-width: 330px; }
+.feedback-mail-actions { display: grid; width: 100%; gap: 8px; margin-top: 4px; }
+.feedback-mail-actions .feedback-dialog-button { min-height: 50px; gap: 8px; border-radius: 999px; font-size: 15px; }
+.feedback-mail-actions .feedback-dialog-primary svg { color: var(--lime); }
+.feedback-mail-skip { border-color: transparent; background: transparent; color: var(--muted); }
+@media (hover: hover) {
+  .feedback-mail-skip:hover { border-color: var(--line); background: var(--warm); color: var(--burgundy); }
+}
+.feedback-mail-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+
+/* "No, grazie": the dialog shakes, cracks and its pieces fall like a crumbling house. */
+.feedback-dialog-content.is-ruins {
+  overflow: visible;
+  animation: ruin-card 1.1s ease forwards;
+}
+.feedback-dialog-content.is-ruins > button { opacity: 0; transition: opacity .1s ease; }
+.feedback-mail.is-ruins { animation: ruin-shake .22s linear; }
+.feedback-mail.is-ruins :is(.feedback-mail-icon, .feedback-dialog-title, .feedback-dialog-description, .feedback-mail-actions > *, .feedback-mail-note) {
+  animation: ruin-fall .78s cubic-bezier(.55, 0, 1, .45) forwards;
+  animation-delay: calc(.2s + var(--d, 0s));
+  pointer-events: none;
+}
+.feedback-mail.is-ruins .feedback-mail-icon { --x: -46px; --r: -38deg; --d: .1s; }
+.feedback-mail.is-ruins .feedback-dialog-title { --x: 30px; --r: 11deg; --d: .05s; }
+.feedback-mail.is-ruins .feedback-dialog-description { --x: -22px; --r: -8deg; --d: .12s; }
+.feedback-mail.is-ruins .feedback-mail-actions > :first-child { --x: 40px; --r: 17deg; --d: 0s; }
+.feedback-mail.is-ruins .feedback-mail-actions > :last-child { --x: -36px; --r: -24deg; --d: .07s; }
+.feedback-mail.is-ruins .feedback-mail-note { --x: 18px; --r: 6deg; --d: .03s; }
+@keyframes ruin-shake {
+  0%, 100% { transform: none; }
+  20% { transform: translate(-3px, 1px) rotate(-.7deg); }
+  40% { transform: translate(3px, -1px) rotate(.7deg); }
+  60% { transform: translate(-2px, 1px) rotate(-.4deg); }
+  80% { transform: translate(2px, 0) rotate(.3deg); }
+}
+@keyframes ruin-fall {
+  0% { transform: none; }
+  14% { transform: translate(calc(var(--x) * .06), -5px) rotate(calc(var(--r) * .15)); }
+  100% { transform: translate(var(--x), 105vh) rotate(var(--r)); }
+}
+@keyframes ruin-card {
+  0%, 22% { background-color: var(--surface); border-color: var(--line); box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
+  55%, 100% { background-color: transparent; border-color: transparent; box-shadow: none; }
+}
+
+/* In-app opinion ("Il tuo parere"). */
+.contact-link { border: 0; background: none; font-family: inherit; cursor: pointer; }
+.feedback-opinion { justify-items: stretch; }
+.feedback-opinion .feedback-mail-header { justify-self: center; }
+.feedback-opinion-field { position: relative; }
+.feedback-opinion-input {
+  display: block;
+  width: 100%;
+  min-height: 132px;
+  resize: vertical;
+  padding: 12px 14px 26px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.45;
+  text-align: left;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+.feedback-opinion-input::placeholder { color: var(--muted); }
+.feedback-opinion-input:focus { outline: none; border-color: var(--burgundy); box-shadow: 0 0 0 3px rgba(105, 12, 25, .12); }
+.feedback-opinion-count { position: absolute; right: 12px; bottom: 8px; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; pointer-events: none; }
+.feedback-opinion-error { margin: 0; color: #B42318; font-size: 13px; text-align: center; }
+.feedback-mail-actions .feedback-dialog-primary:disabled { opacity: .45; cursor: default; transform: none; }
+
+/* Admin: opinions written in the app. */
+.admin-feedback-list { display: grid; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; max-height: 520px; overflow-y: auto; }
+.admin-feedback-item { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.admin-feedback-item time { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
+.admin-feedback-item p { margin: 6px 0 0; color: var(--ink); font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.admin-feedback-empty, .admin-feedback-error { display: flex; align-items: center; gap: 8px; margin: 16px 0 2px; color: var(--muted); font-size: 13px; }
+.admin-feedback-error { color: #B42318; }
+.admin-feedback-search { width: 100%; min-height: 40px; margin-top: 14px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font: inherit; font-size: 14px; }

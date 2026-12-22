@@ -15,8 +15,9 @@ import {
   Globe,
   Heart,
   Info,
-  Mail,
   MapPin,
+  MessageSquareText,
+  Send,
   Search,
   Share2,
   Star,
@@ -110,16 +111,11 @@ type PersonalStore = { state: PersonalState; status: StorageStatus };
 
 const producers = dataset.producers as Producer[];
 const wines = dataset.wines as WineRecord[];
-const developerEmail = 'an.mindmash@gmail.com';
 const personalStorageKey = 'fivi-personal-list-v1';
 const basePath = '';
 
-const feedbackNotUsefulMailto = () => {
-  const vote = 'No, non mi è stata utile';
-  const subject = 'Feedback Guida in Fiera: non utile';
-  const body = `Ciao,\n\n${vote}.\n\nVorrei aggiungere: `;
-  return `mailto:${developerEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-};
+const OPINION_MIN_LENGTH = 3;
+const OPINION_MAX_LENGTH = 1000;
 
 const normalizeText = (value: string | undefined) =>
   (value ?? '')
@@ -279,13 +275,54 @@ function Home() {
   const [searchFocused, setSearchFocused] = useState(false);
   const [introOpen, setIntroOpen] = useState(() => !registrationComplete && !hasSeenIntroGuide());
   const [showFeedbackPanel, setShowFeedbackPanel] = useState(() => !hasSubmittedFeedback());
-  const [feedbackDialog, setFeedbackDialog] = useState<'rating' | 'rating-thanks' | 'email-opt-in' | null>(null);
+  const [feedbackDialog, setFeedbackDialog] = useState<'rating' | 'rating-thanks' | 'opinion-ask' | 'opinion-write' | 'opinion-thanks' | null>(null);
+  // Free-text opinion, saved anonymously and read in the admin panel.
+  const [opinionText, setOpinionText] = useState('');
+  const [opinionStatus, setOpinionStatus] = useState<'idle' | 'sending' | 'error' | 'throttled'>('idle');
+  const sendOpinion = async () => {
+    const message = opinionText.trim();
+    if (message.length < OPINION_MIN_LENGTH || opinionStatus === 'sending') return;
+    setOpinionStatus('sending');
+    try {
+      const res = await fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message }),
+      });
+      if (res.status === 429) { setOpinionStatus('throttled'); return; }
+      if (!res.ok) { setOpinionStatus('error'); return; }
+      setOpinionText('');
+      setOpinionStatus('idle');
+      setFeedbackDialog('opinion-thanks');
+    } catch {
+      setOpinionStatus('error');
+    }
+  };
   const [feedbackRating, setFeedbackRating] = useState<number | null>(null);
+  // "No, grazie" in the email dialog: the pieces crumble and fall, then the dialog closes.
+  const [mailRuins, setMailRuins] = useState(false);
+  const mailRuinsTimer = useRef<number | null>(null);
+  useEffect(() => {
+    if (feedbackDialog !== 'opinion-ask') {
+      if (mailRuinsTimer.current !== null) window.clearTimeout(mailRuinsTimer.current);
+      mailRuinsTimer.current = null;
+      setMailRuins(false);
+    }
+  }, [feedbackDialog]);
+  const dismissMailWithRuins = () => {
+    if (mailRuins) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setFeedbackDialog(null); return; }
+    setMailRuins(true);
+    mailRuinsTimer.current = window.setTimeout(() => {
+      mailRuinsTimer.current = null;
+      setFeedbackDialog(null);
+    }, 1250);
+  };
   // "Quanto ti è stata utile?": stars fill in sequence, then thanks, then the dialog closes by itself.
   const [feedbackRatingPick, setFeedbackRatingPick] = useState<number | null>(null);
   const feedbackRatingTimer = useRef<number | null>(null);
   useEffect(() => {
-    if (feedbackDialog === 'rating-thanks') {
+    if (feedbackDialog === 'rating-thanks' || feedbackDialog === 'opinion-thanks') {
       feedbackRatingTimer.current = window.setTimeout(() => {
         feedbackRatingTimer.current = null;
         setFeedbackDialog(null);
@@ -526,7 +563,7 @@ function Home() {
     markFeedbackSubmitted();
     setShowFeedbackPanel(false);
     analytics.track({ metric: 'feedback_not_useful' });
-    setFeedbackDialog('email-opt-in');
+    setFeedbackDialog('opinion-ask');
   };
 
   const handleFeedbackRating = (rating: number) => {
@@ -805,14 +842,15 @@ function Home() {
                     No
                   </button>
                 </div>
-                <a
+                <button
                   className="contact-link"
-                  href={`mailto:${developerEmail}?subject=${encodeURIComponent('Suggerimento - Guida in Fiera')}`}
+                  type="button"
+                  onClick={() => { setOpinionStatus('idle'); setFeedbackDialog('opinion-write'); }}
                   data-testid="contact-developer"
                 >
-                  <Mail size={15} aria-hidden="true" />
+                  <MessageSquareText size={15} aria-hidden="true" />
                   <span>Suggerisci</span>
-                </a>
+                </button>
               </section>
             )}
 
@@ -865,7 +903,7 @@ function Home() {
             if (!open) setFeedbackDialog(null);
           }}
         >
-          <DialogContent className="feedback-dialog-content" data-testid="dialog-feedback">
+          <DialogContent className={`feedback-dialog-content ${mailRuins ? 'is-ruins' : ''}`} data-testid="dialog-feedback">
             {feedbackDialog === 'rating' && (
               <>
                 <DialogHeader className="feedback-dialog-header">
@@ -911,31 +949,84 @@ function Home() {
                 </DialogHeader>
               </>
             )}
-            {feedbackDialog === 'email-opt-in' && (
-              <>
-                <DialogHeader className="feedback-dialog-header">
-                  <DialogTitle className="feedback-dialog-title">Vuoi esprimere un parere via email?</DialogTitle>
+            {feedbackDialog === 'opinion-ask' && (
+              <div className={`feedback-mail ${mailRuins ? 'is-ruins' : ''}`}>
+                <span className="feedback-mail-icon" aria-hidden="true"><MessageSquareText size={26} strokeWidth={1.8} /></span>
+                <DialogHeader className="feedback-dialog-header feedback-mail-header">
+                  <DialogTitle className="feedback-dialog-title">Cosa possiamo migliorare?</DialogTitle>
                   <DialogDescription className="feedback-dialog-description">
-                    Il voto viene conteggiato in forma anonima solo se hai acconsentito alle statistiche. Se vuoi, puoi raccontarci cosa possiamo migliorare via email.
+                    Grazie per la sincerità. Vuoi lasciarci un parere in due righe?
                   </DialogDescription>
                 </DialogHeader>
-                <DialogFooter className="feedback-dialog-footer">
+                <div className="feedback-mail-actions">
+                  <button
+                    className="feedback-dialog-button feedback-dialog-primary"
+                    type="button"
+                    data-testid="button-feedback-write"
+                    onClick={() => { setOpinionStatus('idle'); setFeedbackDialog('opinion-write'); }}
+                  >
+                    <MessageSquareText size={17} aria-hidden="true" />
+                    Sì, scrivo un parere
+                  </button>
+                  <button className="feedback-dialog-button feedback-mail-skip" type="button" data-testid="button-feedback-no-email" onClick={dismissMailWithRuins}>
+                    No, grazie
+                  </button>
+                </div>
+                <p className="feedback-mail-note">Il voto resta anonimo e conta solo se hai accettato le statistiche.</p>
+              </div>
+            )}
+            {feedbackDialog === 'opinion-write' && (
+              <form
+                className="feedback-mail feedback-opinion"
+                onSubmit={(event) => { event.preventDefault(); void sendOpinion(); }}
+              >
+                <DialogHeader className="feedback-dialog-header feedback-mail-header">
+                  <DialogTitle className="feedback-dialog-title">Il tuo parere</DialogTitle>
+                  <DialogDescription className="feedback-dialog-description">
+                    Cosa ti è mancato o cosa cambieresti? Lo leggiamo noi, in forma anonima.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="feedback-opinion-field">
+                  <textarea
+                    className="feedback-opinion-input"
+                    value={opinionText}
+                    onChange={(event) => { setOpinionText(event.target.value.slice(0, OPINION_MAX_LENGTH)); if (opinionStatus !== 'sending') setOpinionStatus('idle'); }}
+                    placeholder="Scrivi qui il tuo parere…"
+                    aria-label="Il tuo parere"
+                    maxLength={OPINION_MAX_LENGTH}
+                    rows={5}
+                    autoFocus
+                    data-testid="input-feedback-opinion"
+                  />
+                  <span className="feedback-opinion-count" aria-hidden="true">{opinionText.length}/{OPINION_MAX_LENGTH}</span>
+                </div>
+                {opinionStatus === 'error' && <p className="feedback-opinion-error" role="alert">Invio non riuscito. Controlla la connessione e riprova.</p>}
+                {opinionStatus === 'throttled' && <p className="feedback-opinion-error" role="alert">Hai già inviato diversi pareri: riprova tra qualche minuto.</p>}
+                <div className="feedback-mail-actions">
+                  <button
+                    className="feedback-dialog-button feedback-dialog-primary"
+                    type="submit"
+                    disabled={opinionText.trim().length < OPINION_MIN_LENGTH || opinionStatus === 'sending'}
+                    data-testid="button-feedback-send"
+                  >
+                    <Send size={16} aria-hidden="true" />
+                    {opinionStatus === 'sending' ? 'Invio…' : 'Invia parere'}
+                  </button>
                   <DialogClose asChild>
-                    <a
-                      className="feedback-dialog-button feedback-dialog-primary"
-                      href={feedbackNotUsefulMailto()}
-                      data-testid="link-feedback-email"
-                    >
-                      Sì, scrivi un’email
-                    </a>
-                  </DialogClose>
-                  <DialogClose asChild>
-                    <button className="feedback-dialog-button feedback-dialog-secondary" type="button" data-testid="button-feedback-no-email">
-                      No, grazie
+                    <button className="feedback-dialog-button feedback-mail-skip" type="button" data-testid="button-feedback-cancel">
+                      Annulla
                     </button>
                   </DialogClose>
-                </DialogFooter>
-              </>
+                </div>
+              </form>
+            )}
+            {feedbackDialog === 'opinion-thanks' && (
+              <DialogHeader className="feedback-dialog-header feedback-thanks" data-testid="feedback-opinion-thanks">
+                <DialogTitle className="feedback-dialog-title">Grazie per il tuo parere!</DialogTitle>
+                <DialogDescription className="feedback-dialog-description">
+                  Lo leggeremo con attenzione.
+                </DialogDescription>
+              </DialogHeader>
             )}
           </DialogContent>
         </Dialog>

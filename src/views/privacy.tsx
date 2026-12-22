@@ -73,6 +73,12 @@ export function PrivacyPage() {
           I conteggi aggregati possono essere conservati più a lungo. Offline possono restare fino
           a 500 eventi in attesa, scartati dopo 7 giorni alla successiva attività. Il rifiuto elimina
           la coda e ferma la raccolta, senza cancellare retroattivamente i dati già ricevuti.</p>
+        <h2>Pareri scritti</h2>
+        <p>Se scegli di lasciarci un parere scritto, conserviamo solo il testo e la data di invio,
+          senza account, email o codice del browser, per leggerlo e migliorare la guida.
+          Non inserire dati personali nel testo. L’indirizzo di rete serve solo per pochi minuti
+          a limitare gli invii ripetuti e non viene salvato con il parere.
+          Puoi chiederne la cancellazione al contatto indicato sopra.</p>
         <h2>Sicurezza e diritti</h2>
         <p>Log tecnici e dati di richiesta possono essere trattati per erogare e proteggere il servizio,
           separatamente dagli analytics facoltativi. Non possiamo garantire anonimato ai dati di account.
