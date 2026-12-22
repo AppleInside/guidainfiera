@@ -83,6 +83,7 @@ export function usePersonalSync(loadGuest: () => Store) {
         throw new Error('Conflitti tra dispositivi: riprova tra poco.');
       } catch (e) {
         if (!active.current || abort.signal.aborted || deleting.current) return;
+        console.warn('Sincronizzazione non riuscita:', (e as { status?: number }).status ?? (e as Error)?.message ?? e);
         setStatus(navigator.onLine ? 'error' : 'offline');
         setError((e as { status?: number }).status === 401
           ? 'La sessione è scaduta. Accedi di nuovo: le modifiche restano su questo browser.'
