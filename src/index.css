@@ -2092,3 +2092,8 @@ html:has(.app-shell.search-compact), html:has(.app-shell.search-compact) body { 
 @media (prefers-reduced-motion: reduce) {
   .skel, .skel-input { animation: none; }
 }
+
+/* Thanks after the app rating: soft entrance, the dialog closes by itself after a second. */
+.feedback-thanks { animation: feedback-thanks-in .32s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes feedback-thanks-in { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .feedback-thanks { animation: none; } }

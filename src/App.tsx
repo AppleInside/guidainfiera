@@ -51,7 +51,7 @@ import { useSearchQueryAnalytics } from '@/hooks/use-search-query-analytics';
 import { useSearchViewport } from '@/hooks/use-search-viewport';
 import dataset from '@/data/catalogo.json';
 import { matchingWinesFirst, normalizeWineQuery, wineMatchesQuery } from '@/lib/wine-search';
-import { hasSubmittedFeedback, markFeedbackSubmitted } from '@/lib/feedback-preference';
+import { hasSubmittedFeedback, markFeedbackSubmitted, resetFeedbackSubmitted } from '@/lib/feedback-preference';
 import { sendJourneyEvent, setJourneySearchContext } from '@/lib/journey-tracking';
 import { FairSurvey } from '@/components/fair-survey';
 import { usePersonalSync } from '@/hooks/use-personal-sync';
@@ -281,6 +281,22 @@ function Home() {
   const [showFeedbackPanel, setShowFeedbackPanel] = useState(() => !hasSubmittedFeedback());
   const [feedbackDialog, setFeedbackDialog] = useState<'rating' | 'rating-thanks' | 'email-opt-in' | null>(null);
   const [feedbackRating, setFeedbackRating] = useState<number | null>(null);
+  // "Quanto ti è stata utile?": stars fill in sequence, then thanks, then the dialog closes by itself.
+  const [feedbackRatingPick, setFeedbackRatingPick] = useState<number | null>(null);
+  const feedbackRatingTimer = useRef<number | null>(null);
+  useEffect(() => {
+    if (feedbackDialog === 'rating-thanks') {
+      feedbackRatingTimer.current = window.setTimeout(() => {
+        feedbackRatingTimer.current = null;
+        setFeedbackDialog(null);
+      }, 1000);
+    }
+    if (feedbackDialog === null) setFeedbackRatingPick(null);
+    return () => {
+      if (feedbackRatingTimer.current !== null) window.clearTimeout(feedbackRatingTimer.current);
+      feedbackRatingTimer.current = null;
+    };
+  }, [feedbackDialog]);
   const [wineRatingTarget, setWineRatingTarget] = useState<WineRecord | null>(null);
   // Stars picked in the "Quanto ti è piaciuto?" dialog: shown filling in sequence before saving.
   const [wineRatingPick, setWineRatingPick] = useState<number | null>(null);
@@ -292,7 +308,9 @@ function Home() {
   };
   const [surveyOpen, setSurveyOpen] = useState(false);
   const analytics = useAnalyticsConsent();
-  const feedbackPanelVisible = showFeedbackPanel && analytics.consent === 'accepted';
+  // DEBUG: forces the panel back even without statistics consent (votes are still sent only with consent).
+  const [feedbackDebug, setFeedbackDebug] = useState(false);
+  const feedbackPanelVisible = showFeedbackPanel && (analytics.consent === 'accepted' || feedbackDebug);
   const personal = personalStore.state;
   const snapshotFingerprint = useRef('');
   useEffect(() => {
@@ -803,6 +821,24 @@ function Home() {
               <button className="analytics-preferences-link" type="button" onClick={analytics.reopen} data-testid="button-analytics-preferences">
                 Preferenze statistiche
               </button>
+              {/* DEBUG: bring back the rating panel. Remove before the fair. */}
+              {!feedbackPanelVisible && (
+                <>
+                  {' · '}
+                  <button
+                    className="analytics-preferences-link"
+                    type="button"
+                    data-testid="button-debug-feedback"
+                    onClick={() => {
+                      resetFeedbackSubmitted();
+                      setFeedbackDebug(true);
+                      setShowFeedbackPanel(true);
+                    }}
+                  >
+                    Mostra valutazione (debug)
+                  </button>
+                </>
+              )}
             </footer>
           </div>
           </>
@@ -838,16 +874,26 @@ function Home() {
                     Scegli da 1 a 5 stelle. La valutazione viene conteggiata in forma anonima solo se hai acconsentito alle statistiche.
                   </DialogDescription>
                 </DialogHeader>
-                <div className="feedback-star-picker" role="group" aria-label="Valuta da 1 a 5 stelle">
+                <div className={`feedback-star-picker ${feedbackRatingPick ? 'rated-a' : ''}`} role="group" aria-label="Valuta da 1 a 5 stelle">
                   {[1, 2, 3, 4, 5].map((rating) => (
                     <button
                       key={rating}
-                      className="feedback-star-button"
+                      className={`feedback-star-button ${feedbackRatingPick && rating <= feedbackRatingPick ? 'active' : ''} ${rating === feedbackRatingPick ? 'is-last' : ''}`}
+                      style={{ '--i': rating - 1 } as CSSProperties}
                       type="button"
                       aria-label={`${rating} ${rating === 1 ? 'stella' : 'stelle'}`}
-                      aria-pressed={feedbackRating === rating}
+                      aria-pressed={feedbackRatingPick === rating}
                       data-testid={`button-feedback-rating-${rating}`}
-                      onClick={() => handleFeedbackRating(rating)}
+                      onClick={() => {
+                        if (feedbackRatingPick !== null) return;
+                        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { handleFeedbackRating(rating); return; }
+                        setFeedbackRatingPick(rating);
+                        // Let the stars fill and the last one shine, then thank.
+                        feedbackRatingTimer.current = window.setTimeout(() => {
+                          feedbackRatingTimer.current = null;
+                          handleFeedbackRating(rating);
+                        }, (rating - 1) * 50 + 520);
+                      }}
                     >
                       <Star size={30} strokeWidth={1.8} aria-hidden="true" />
                     </button>
@@ -857,19 +903,12 @@ function Home() {
             )}
             {feedbackDialog === 'rating-thanks' && (
               <>
-                <DialogHeader className="feedback-dialog-header">
-                  <DialogTitle className="feedback-dialog-title">Grazie per la valutazione</DialogTitle>
+                <DialogHeader className="feedback-dialog-header feedback-thanks" data-testid="feedback-thanks">
+                  <DialogTitle className="feedback-dialog-title">Grazie per la valutazione!</DialogTitle>
                   <DialogDescription className="feedback-dialog-description">
                     Hai assegnato {feedbackRating ?? 0} {feedbackRating === 1 ? 'stella' : 'stelle'} alla guida.
                   </DialogDescription>
                 </DialogHeader>
-                <DialogFooter className="feedback-dialog-footer">
-                  <DialogClose asChild>
-                    <button className="feedback-dialog-button feedback-dialog-primary" type="button" data-testid="button-feedback-finish">
-                      Chiudi
-                    </button>
-                  </DialogClose>
-                </DialogFooter>
               </>
             )}
             {feedbackDialog === 'email-opt-in' && (
