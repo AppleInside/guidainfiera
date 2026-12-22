@@ -1099,7 +1099,7 @@ function ProducerCard({
                         >
                           {tastedWines.includes(wineKey(wine))
                             ? <><CircleCheck size={15} strokeWidth={2.4} aria-hidden="true" />Assaggiato</>
-                            : <><Wine size={15} aria-hidden="true" />L’ho assaggiato</>}
+                            : <><Wine size={15} aria-hidden="true" />Da assaggiare</>}
                         </button>
                       </div>
                     );
