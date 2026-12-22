@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useUser } from '@/lib/auth';
 import { SignInForm, SignUpForm } from '@/components/auth-forms';
 import {
@@ -995,6 +995,50 @@ function ProducerCard({
     card.scrollIntoView({ behavior, block: 'start' });
   }, [isExpanded]);
 
+  // Collapse: shrink the open wine list first, then tell the parent (which
+  // re-lays out the grid). Opening is animated in CSS.
+  const winesRef = useRef<HTMLDivElement | null>(null);
+  const collapsingRef = useRef(false);
+  const handleToggleExpanded = () => {
+    const el = winesRef.current;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!isExpanded || !el || reduce) { onToggleExpanded(); return; }
+    if (collapsingRef.current) return;
+    collapsingRef.current = true;
+    el.style.height = `${el.getBoundingClientRect().height}px`;
+    el.style.flex = 'none';
+    el.style.overflow = 'hidden';
+    void el.offsetHeight;
+    el.style.transition = 'height .24s cubic-bezier(.4, 0, .2, 1), opacity .18s ease';
+    el.style.height = '0px';
+    el.style.opacity = '0';
+    window.setTimeout(() => {
+      for (const prop of ['height', 'flex', 'overflow', 'transition', 'opacity']) el.style.removeProperty(prop);
+      collapsingRef.current = false;
+      onToggleExpanded();
+    }, 240);
+  };
+
+  // Animate only what just changed: the wine just marked as tasted, the stars just set.
+  const [justTasted, setJustTasted] = useState<string | null>(null);
+  const prevTastedRef = useRef(tastedWines);
+  useEffect(() => {
+    const previous = prevTastedRef.current;
+    prevTastedRef.current = tastedWines;
+    const added = tastedWines.find((key) => !previous.includes(key));
+    if (!added) return;
+    setJustTasted(added);
+    const timer = window.setTimeout(() => setJustTasted(null), 700);
+    return () => window.clearTimeout(timer);
+  }, [tastedWines]);
+  const [ratedPulse, setRatedPulse] = useState(0);
+  const prevRatingRef = useRef(rating);
+  useEffect(() => {
+    if (prevRatingRef.current === rating) return;
+    prevRatingRef.current = rating;
+    if (rating > 0) setRatedPulse((n) => n + 1);
+  }, [rating]);
+
   return (
     <article
       ref={cardRef}
@@ -1006,7 +1050,7 @@ function ProducerCard({
         data-exposure-id={analyticsEntityId(producerKey(producer))} data-exposure-label={producer.name}>
         <div className="card-identity">
           <h3 data-testid={`text-producer-name-${cardId}`}>
-            <button className="producer-name-button" type="button" onClick={onToggleExpanded}
+            <button className="producer-name-button" type="button" onClick={handleToggleExpanded}
               aria-expanded={isExpanded} aria-controls={winesId}>{producer.name}</button>
           </h3>
           <p className="place"><MapPin size={12} strokeWidth={1.8} aria-hidden="true" /> {producer.city}, {producer.province} · {producer.region}</p>
@@ -1057,23 +1101,28 @@ function ProducerCard({
             aria-expanded={isExpanded}
             aria-controls={winesId}
             data-testid={`button-toggle-producer-${cardId}`}
-            onClick={onToggleExpanded}
+            onClick={handleToggleExpanded}
           >
             <span>{totalWineCount} {totalWineCount === 1 ? 'vino' : 'vini'}</span>
             <ChevronDown size={16} aria-hidden="true" />
           </button>
         </div>
       </div>
-      <div className="card-wines" id={winesId} hidden={!isExpanded}>
+      <div className="card-wines" id={winesId} hidden={!isExpanded} ref={winesRef}>
         {isExpanded && (
           <>
             <div className="producer-rating-control">
               <span className="producer-rating-label">Valuta il vignaiolo</span>
-              <div className="producer-rating-stars" role="group" aria-label={`Valuta ${producer.name} da 1 a 5 stelle`}>
+              <div
+                className={`producer-rating-stars ${ratedPulse ? (ratedPulse % 2 ? 'rated-a' : 'rated-b') : ''}`}
+                role="group"
+                aria-label={`Valuta ${producer.name} da 1 a 5 stelle`}
+              >
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
                     key={star}
-                    className={`producer-rating-star ${star <= rating ? 'active' : ''}`}
+                    className={`producer-rating-star ${star <= rating ? 'active' : ''} ${star === rating ? 'is-last' : ''}`}
+                    style={{ '--i': star - 1 } as CSSProperties}
                     type="button"
                     aria-label={`${star} ${star === 1 ? 'stella' : 'stelle'}`}
                     aria-pressed={rating === star}
@@ -1084,7 +1133,6 @@ function ProducerCard({
                   </button>
                 ))}
               </div>
-              {rating > 0 && <span className="producer-rating-note">Il tuo voto: {rating}/5</span>}
             </div>
             {producerWines.length > 0 ? (
               <>
@@ -1095,6 +1143,7 @@ function ProducerCard({
                     return (
                       <div
                         className={`wine-item ${isSearchMatch ? 'is-search-match' : ''}`}
+                        style={{ '--i': Math.min(wineIndex, 8) } as CSSProperties}
                         key={wineKey(wine)}
                         data-testid={`row-wine-${wineId}`}
                         data-search-match={isSearchMatch}
@@ -1108,7 +1157,7 @@ function ProducerCard({
                           <span className="wine-info">{[wine.type, wine.vintage].filter(Boolean).join(' · ') || wine.classification}</span>
                         </div>
                         <button
-                          className={`wine-tasted-button ${tastedWines.includes(wineKey(wine)) ? 'selected' : ''}`}
+                          className={`wine-tasted-button ${tastedWines.includes(wineKey(wine)) ? 'selected' : ''} ${justTasted === wineKey(wine) ? 'just-tasted' : ''}`}
                           type="button"
                           aria-pressed={tastedWines.includes(wineKey(wine))}
                           aria-label={tastedWines.includes(wineKey(wine)) ? `Rimuovi ${wine.name} dagli assaggiati` : `Segna ${wine.name} come assaggiato`}

@@ -891,9 +891,12 @@ a { color: inherit; }
   font-weight: 700;
   transition: border-color .18s ease, background-color .18s ease;
 }
-.card-toggle:hover { border-color: var(--burgundy); background: var(--warm); }
+@media (hover: hover) { .card-toggle:not([aria-expanded="true"]):hover { border-color: var(--burgundy); background: var(--warm); } }
 .card-toggle svg { width: 17px; height: 17px; transition: transform .18s ease; }
-.card-toggle[aria-expanded="true"] { border-color: var(--burgundy); background: #F3E8E5; }
+/* Open list: solid burgundy (like active "Salva"); closed: light with outline. */
+.card-toggle { transition: border-color .18s ease, background-color .18s ease, color .18s ease; }
+.card-toggle[aria-expanded="true"] { border-color: var(--burgundy); background: var(--burgundy); color: var(--surface); }
+@media (hover: hover) { .card-toggle[aria-expanded="true"]:hover { border-color: var(--burgundy-dark); background: var(--burgundy-dark); } }
 .card-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 .result-grid.has-expanded-card { display: flex; flex-direction: column; }
 .producer-card.is-expanded {
@@ -1037,7 +1040,6 @@ a { color: inherit; }
 .producer-rating-star:focus-visible { outline: 2px solid var(--burgundy); outline-offset: 1px; }
 .producer-rating-star.active { color: #D39A00; }
 .producer-rating-star.active svg { fill: currentColor; }
-.producer-rating-note { color: var(--muted); font-size: 11px; }
 .wine-list { padding: 0 20px 17px; }
 .wine-item {
   display: flex;
@@ -1081,7 +1083,6 @@ a { color: inherit; }
   border-color: var(--lime);
   background: var(--lime);
   color: var(--burgundy);
-  animation: tasted-pop .28s cubic-bezier(.22, 1, .36, 1);
 }
 @media (hover: hover) {
   .wine-tasted-button.selected:hover { border-color: #AEBD12; background: #AEBD12; }
@@ -1907,4 +1908,55 @@ html:has(.app-shell.search-compact), html:has(.app-shell.search-compact) body { 
 .wrap.view-enter-back { animation: view-in-back .34s cubic-bezier(.22, 1, .36, 1) backwards; }
 @media (prefers-reduced-motion: reduce) {
   .wrap.view-enter-forward, .wrap.view-enter-back { animation: none; }
+}
+
+/* ---- Wine list: open / tasted / producer stars ---- */
+/* Opening: the list fades in and the wines follow one after the other (first 9 staggered). */
+@keyframes wines-open { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes wine-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.producer-card.is-expanded .card-wines { animation: wines-open .3s cubic-bezier(.22, 1, .36, 1) backwards; }
+.producer-card.is-expanded .wine-item {
+  animation: wine-in .32s cubic-bezier(.22, 1, .36, 1) backwards;
+  animation-delay: calc(80ms + var(--i, 0) * 32ms);
+}
+/* Just marked as tasted: the button bounces and the check pops in. */
+.wine-tasted-button.just-tasted { animation: tasted-pop .34s cubic-bezier(.22, 1, .36, 1); }
+.wine-tasted-button.just-tasted svg { animation: tasted-check .42s cubic-bezier(.34, 1.56, .64, 1) backwards; animation-delay: .05s; }
+@keyframes tasted-check { from { opacity: 0; transform: scale(0) rotate(-45deg); } to { opacity: 1; transform: none; } }
+/* Producer rated: the stars fill one after the other (grey -> gold) and the last one shines.
+   Two identical animation sets (a/b) so a new rating restarts the sequence. */
+.producer-rating-star { position: relative; }
+@keyframes star-fill-a { 0% { color: #B8B4AD; fill: transparent; transform: scale(.8); } 55% { color: #D39A00; fill: #D39A00; transform: scale(1.3); } 100% { color: #D39A00; fill: #D39A00; transform: scale(1); } }
+@keyframes star-fill-b { 0% { color: #B8B4AD; fill: transparent; transform: scale(.8); } 55% { color: #D39A00; fill: #D39A00; transform: scale(1.3); } 100% { color: #D39A00; fill: #D39A00; transform: scale(1); } }
+@keyframes star-shine-a { 0%, 100% { filter: none; } 40% { filter: drop-shadow(0 0 6px rgba(255, 196, 0, .95)) brightness(1.15); } }
+@keyframes star-shine-b { 0%, 100% { filter: none; } 40% { filter: drop-shadow(0 0 6px rgba(255, 196, 0, .95)) brightness(1.15); } }
+@keyframes star-burst { from { opacity: .7; transform: scale(.4); } to { opacity: 0; transform: scale(1.7); } }
+.producer-rating-stars.rated-a .producer-rating-star.active svg { animation: star-fill-a .38s cubic-bezier(.34, 1.56, .64, 1) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
+.producer-rating-stars.rated-b .producer-rating-star.active svg { animation: star-fill-b .38s cubic-bezier(.34, 1.56, .64, 1) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
+.producer-rating-stars.rated-a .producer-rating-star.is-last svg {
+  animation: star-fill-a .38s cubic-bezier(.34, 1.56, .64, 1) backwards, star-shine-a .9s ease-out;
+  animation-delay: calc(var(--i, 0) * 90ms), calc(var(--i, 0) * 90ms + 200ms);
+}
+.producer-rating-stars.rated-b .producer-rating-star.is-last svg {
+  animation: star-fill-b .38s cubic-bezier(.34, 1.56, .64, 1) backwards, star-shine-b .9s ease-out;
+  animation-delay: calc(var(--i, 0) * 90ms), calc(var(--i, 0) * 90ms + 200ms);
+}
+/* Golden ring spreading from the last star. */
+.producer-rating-stars.rated-a .producer-rating-star.is-last::after,
+.producer-rating-stars.rated-b .producer-rating-star.is-last::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  border: 2px solid rgba(211, 154, 0, .75);
+  pointer-events: none;
+  opacity: 0;
+  animation: star-burst .6s ease-out forwards;
+  animation-delay: calc(var(--i, 0) * 90ms + 200ms);
+}
+.producer-rating-star svg { transition: fill .2s ease, color .2s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .producer-card.is-expanded .card-wines, .producer-card.is-expanded .wine-item,
+  .wine-tasted-button.just-tasted, .wine-tasted-button.just-tasted svg,
+  .producer-rating-stars .producer-rating-star svg, .producer-rating-stars .producer-rating-star::after { animation: none !important; }
 }
