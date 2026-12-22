@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { Bookmark, CircleHelp, Menu, Share2, ShieldCheck, Star, UserRound, X } from 'lucide-react';
+import { Bookmark, CircleHelp, FileText, Menu, Share2, ShieldCheck, Star, UserRound, X } from 'lucide-react';
 import { AppQrDialog } from '@/components/app-qr-dialog';
 import { Link } from '@/lib/router';
 
@@ -121,6 +121,10 @@ export function HomeHeader({ basePath, count, hidden, onOpenPersonal, onOpenIntr
             <Link className="menu-item menu-item-secondary" href="/privacy" onClick={() => setOpen(false)}>
               <span>Privacy</span>
               <ShieldCheck size={18} aria-hidden="true" />
+            </Link>
+            <Link className="menu-item menu-item-secondary" href="/termini" onClick={() => setOpen(false)}>
+              <span>Termini di servizio</span>
+              <FileText size={18} aria-hidden="true" />
             </Link>
             <button className="menu-item menu-item-secondary" type="button" data-testid="menu-fair-survey" onClick={() => { setOpen(false); onOpenSurvey(); }}>
               <span>Lascia una recensione</span>
