@@ -99,10 +99,6 @@ export function HomeHeader({ basePath, count, hidden, onOpenPersonal, onOpenIntr
               <span>Profilo e sincronizzazione</span>
               <UserRound size={19} aria-hidden="true" />
             </Link>
-            <button className="menu-item" type="button" data-testid="menu-fair-survey" onClick={() => { setOpen(false); onOpenSurvey(); }}>
-              <span>Lascia una recensione</span>
-              <Star size={19} aria-hidden="true" />
-            </button>
             <button
               className="menu-item"
               type="button"
@@ -121,6 +117,10 @@ export function HomeHeader({ basePath, count, hidden, onOpenPersonal, onOpenIntr
               <span>Privacy</span>
               <ShieldCheck size={18} aria-hidden="true" />
             </Link>
+            <button className="menu-item menu-item-secondary" type="button" data-testid="menu-fair-survey" onClick={() => { setOpen(false); onOpenSurvey(); }}>
+              <span>Lascia una recensione</span>
+              <Star size={18} aria-hidden="true" />
+            </button>
           </nav>
         )}
       </div>
