@@ -25,8 +25,11 @@ function logged(method: string, handler: (req: Request) => Promise<Response>) {
     try {
       return await handler(req);
     } catch (error) {
-      logger.error({ method, err: error instanceof Error ? error.message : String(error) }, 'Profile sync failed');
-      return json({ error: 'Sincronizzazione non disponibile' }, 500, noStore);
+      const cause = (error as { cause?: unknown })?.cause;
+      // Codice SQLSTATE o di sistema (es. 42P01, 42501, ECONNREFUSED): utile, senza dettagli sensibili.
+      const code = (error as { code?: string })?.code ?? (cause as { code?: string })?.code ?? 'unknown';
+      logger.error({ method, code, err: error instanceof Error ? error.message : String(error), cause: cause instanceof Error ? cause.message : undefined }, 'Profile sync failed');
+      return json({ error: 'Sincronizzazione non disponibile', code }, 500, noStore);
     }
   };
 }
