@@ -72,6 +72,11 @@ I file `.env*` sono esclusi da git, tranne `.env.example`.
    **Questi file non sono nel repository**: si trovano solo nella copia locale del progetto.
 3. Prendi la connection string: *Connect* → **Transaction pooler** (porta 6543). È quella da usare come
    `DATABASE_URL` su Vercel (le funzioni serverless aprono molte connessioni brevi).
+   Se la password contiene caratteri speciali vanno codificati (`@` → `%40`, `#` → `%23`, `/` → `%2F`…),
+   come spiega la [guida di Supabase](https://supabase.com/docs/guides/database/postgres/roles#special-symbols-in-passwords).
+   Va impostata **anche su Vercel** (Settings → Environment Variables), poi serve un *Redeploy*:
+   senza, pareri, statistiche, sincronizzazione e admin non funzionano. Se manca, l'app prova `POSTGRES_URL`,
+   creata in automatico dall'integrazione Supabase per Vercel.
 
 Se cambi lo schema in `src/server/db/schema`, applicalo con `npm run db:push`.
 
