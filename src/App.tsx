@@ -279,24 +279,32 @@ function Home() {
   // Free-text opinion, saved anonymously and read in the admin panel.
   const [opinionText, setOpinionText] = useState('');
   const [opinionStatus, setOpinionStatus] = useState<'idle' | 'sending' | 'error' | 'throttled'>('idle');
+  const [opinionFlying, setOpinionFlying] = useState(false);
   const sendOpinion = async () => {
     const message = opinionText.trim();
     if (message.length < OPINION_MIN_LENGTH || opinionStatus === 'sending') return;
     setOpinionStatus('sending');
+    // The text folds into a paper plane that flies away while the request runs.
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduced) setOpinionFlying(true);
+    const flight = new Promise((resolve) => window.setTimeout(resolve, reduced ? 0 : 950));
+    let outcome: 'ok' | 'error' | 'throttled' = 'error';
     try {
       const res = await fetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message }),
       });
-      if (res.status === 429) { setOpinionStatus('throttled'); return; }
-      if (!res.ok) { setOpinionStatus('error'); return; }
-      setOpinionText('');
-      setOpinionStatus('idle');
-      setFeedbackDialog('opinion-thanks');
+      outcome = res.ok ? 'ok' : res.status === 429 ? 'throttled' : 'error';
     } catch {
-      setOpinionStatus('error');
+      outcome = 'error';
     }
+    await flight;
+    setOpinionFlying(false);
+    if (outcome !== 'ok') { setOpinionStatus(outcome); return; }
+    setOpinionText('');
+    setOpinionStatus('idle');
+    setFeedbackDialog('opinion-thanks');
   };
   const [feedbackRating, setFeedbackRating] = useState<number | null>(null);
   // "No, grazie" in the email dialog: the pieces crumble and fall, then the dialog closes.
@@ -903,7 +911,7 @@ function Home() {
             if (!open) setFeedbackDialog(null);
           }}
         >
-          <DialogContent className={`feedback-dialog-content ${mailRuins ? 'is-ruins' : ''}`} data-testid="dialog-feedback">
+          <DialogContent className={`feedback-dialog-content ${mailRuins ? 'is-ruins' : ''} ${opinionFlying ? 'is-flying' : ''}`} data-testid="dialog-feedback">
             {feedbackDialog === 'rating' && (
               <>
                 <DialogHeader className="feedback-dialog-header">
@@ -977,7 +985,7 @@ function Home() {
             )}
             {feedbackDialog === 'opinion-write' && (
               <form
-                className="feedback-mail feedback-opinion"
+                className={`feedback-mail feedback-opinion ${opinionFlying ? 'is-flying' : ''}`}
                 onSubmit={(event) => { event.preventDefault(); void sendOpinion(); }}
               >
                 <DialogHeader className="feedback-dialog-header feedback-mail-header">
@@ -998,6 +1006,7 @@ function Home() {
                     autoFocus
                     data-testid="input-feedback-opinion"
                   />
+                  <span className="opinion-plane" aria-hidden="true"><Send size={30} strokeWidth={1.8} /></span>
                   <span className="feedback-opinion-count" aria-hidden="true">{opinionText.length}/{OPINION_MAX_LENGTH}</span>
                 </div>
                 {opinionStatus === 'error' && <p className="feedback-opinion-error" role="alert">Invio non riuscito. Controlla la connessione e riprova.</p>}
