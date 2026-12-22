@@ -730,6 +730,23 @@ function Home() {
             </>
           )}
 
+          {searchFocused && !searchResults.hasSearch && (
+            // Search open but empty (also right after the X): the whole empty area takes you back home.
+            <button
+              className="search-back-home"
+              type="button"
+              data-testid="button-search-back-home"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                searchInputRef.current?.blur();
+                setSearchFocused(false);
+                window.scrollTo({ top: 0, behavior: 'auto' });
+              }}
+            >
+              <span>Fai clic per tornare alla home</span>
+            </button>
+          )}
+
           {searchResults.hasSearch && searchResults.groups.length === 0 && (
             <div className="empty-state" data-testid="empty-search-state">
               <div className="empty-symbol"><Search size={20} aria-hidden="true" /></div>

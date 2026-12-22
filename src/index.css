@@ -1980,3 +1980,27 @@ html:has(.app-shell.search-compact), html:has(.app-shell.search-compact) body { 
 .feedback-star-picker.rated-a .feedback-star-button { pointer-events: none; }
 .feedback-star-picker.rated-a .feedback-star-button:hover,
 .feedback-star-picker.rated-a .feedback-star-button:focus-visible { transform: none; border-color: transparent; background: transparent; }
+
+/* Empty open search: the empty area is a quiet "back to home" target, text only. */
+.search-back-home {
+  display: flex;
+  flex: 1;
+  min-height: 240px;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  border: 0;
+  background: transparent;
+  color: rgba(248, 246, 242, .88);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .55);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: back-home-in .3s ease-out .12s backwards;
+}
+.search-back-home span { padding-bottom: 2px; border-bottom: 1px solid rgba(248, 246, 242, .45); }
+.search-back-home:focus-visible { outline: none; }
+.search-back-home:focus-visible span { outline: 3px solid var(--lime); outline-offset: 4px; border-radius: 2px; }
+@keyframes back-home-in { from { opacity: 0; } to { opacity: 1; } }
