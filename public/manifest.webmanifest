@@ -1,7 +1,7 @@
 {
   "id": "./",
   "name": "Guida ai Vignaioli in Fiera",
-  "short_name": "Guida ai Vignaioli",
+  "short_name": "Guida in Fiera",
   "description": "La guida pratica ai vignaioli, ai vini e ai banchi in fiera.",
   "lang": "it-IT",
   "start_url": "./",

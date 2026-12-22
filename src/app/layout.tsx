@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     icon: [{ url: '/favicon-guidainfiera.png?v=2', sizes: '32x32', type: 'image/png' }],
     apple: '/apple-touch-icon.png?v=3',
   },
-  appleWebApp: { capable: true, statusBarStyle: 'black', title: 'Guida ai Vignaioli' },
+  appleWebApp: { capable: true, statusBarStyle: 'black', title: 'Guida in Fiera' },
   openGraph: {
     title: 'Guida ai Vignaioli in Fiera',
     description: 'Trova tutti i banchi in fiera cercando per vino, vignaiolo o regione.',
