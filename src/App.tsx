@@ -1083,6 +1083,14 @@ function ProducerCard({
     const timer = window.setTimeout(() => setJustTasted(null), 700);
     return () => window.clearTimeout(timer);
   }, [tastedWines]);
+  const [justToggled, setJustToggled] = useState<{ kind: 'visited' | 'favorite'; n: number } | null>(null);
+  useEffect(() => {
+    if (!justToggled) return;
+    const timer = window.setTimeout(() => setJustToggled(null), 600);
+    return () => window.clearTimeout(timer);
+  }, [justToggled]);
+  const pulseClass = (kind: 'visited' | 'favorite') =>
+    justToggled?.kind === kind ? (justToggled.n % 2 ? 'just-toggled-a' : 'just-toggled-b') : '';
   const [ratedPulse, setRatedPulse] = useState(0);
   const [ratedFrom, setRatedFrom] = useState(0);
   const prevRatingRef = useRef(rating);
@@ -1129,23 +1137,23 @@ function ProducerCard({
       <div className="card-action-row">
         <div className="card-actions" aria-label={`Azioni per ${producer.name}`}>
           <button
-            className={`card-action ${isVisited ? 'selected-visited' : ''}`}
+            className={`card-action ${isVisited ? 'selected-visited' : ''} ${pulseClass('visited')}`}
             type="button"
             aria-pressed={isVisited}
             aria-label={isVisited ? `Rimuovi ${producer.name} dai visitati` : `Segna ${producer.name} come visitato`}
             data-testid={`button-toggle-visited-${cardId}`}
-            onClick={onToggleVisited}
+            onClick={() => { setJustToggled((prev) => ({ kind: 'visited', n: (prev?.n ?? 0) + 1 })); onToggleVisited(); }}
           >
             <Check size={14} aria-hidden="true" />
             Visitato
           </button>
           <button
-            className={`card-action ${isFavorite ? 'selected-favorite' : ''}`}
+            className={`card-action ${isFavorite ? 'selected-favorite' : ''} ${pulseClass('favorite')}`}
             type="button"
             aria-pressed={isFavorite}
             aria-label={isFavorite ? `Rimuovi ${producer.name} dai preferiti` : `Aggiungi ${producer.name} ai preferiti`}
             data-testid={`button-toggle-favorite-${cardId}`}
-            onClick={onToggleFavorite}
+            onClick={() => { setJustToggled((prev) => ({ kind: 'favorite', n: (prev?.n ?? 0) + 1 })); onToggleFavorite(); }}
           >
             <Heart size={14} aria-hidden="true" />
             {isFavorite ? 'Salvato' : 'Salva'}

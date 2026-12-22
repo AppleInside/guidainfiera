@@ -917,10 +917,13 @@ a { color: inherit; }
   touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
 }
-.producer-card:hover {
-  transform: translateY(-2px);
-  border-color: #B5A9A3;
-  box-shadow: 0 9px 22px rgba(41, 29, 27, .07);
+/* Lift only with a real pointer: on touch screens :hover sticks after a tap and shifts the card. */
+@media (hover: hover) {
+  .producer-card:hover {
+    transform: translateY(-2px);
+    border-color: #B5A9A3;
+    box-shadow: 0 9px 22px rgba(41, 29, 27, .07);
+  }
 }
 .card-top { display: flex; align-items: stretch; justify-content: space-between; gap: 18px; padding: 19px 20px; }
 .card-identity { min-width: 0; align-self: center; }
@@ -1355,9 +1358,18 @@ a { color: inherit; }
   min-height: 100dvh;
   place-items: center;
   padding: calc(max(28px, env(safe-area-inset-top)) + 56px) 16px 20px;
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(193, 209, 25, .15), transparent 42%),
-    var(--warm);
+  isolation: isolate;
+  background: transparent;
+}
+/* Same blurred photo as the home. */
+.auth-page::before {
+  position: fixed;
+  z-index: -1;
+  inset: -12px;
+  content: '';
+  background: url('/images/vignaioli-in-fiera.jpg?v=2') center 48% / cover no-repeat;
+  filter: blur(8px) brightness(.56);
+  pointer-events: none;
 }
 
 .pwa-install-overlay {
@@ -1478,7 +1490,8 @@ a { color: inherit; }
 }
 .auth-back-link, .auth-privacy-note { color: var(--ink); max-width: 400px; text-align: center; }
 .auth-back-link { display: inline-flex; align-items: center; min-height: 44px; }
-.auth-privacy-note { align-self: end; margin: 24px 0 0; font-size: 13px; padding: 0 12px env(safe-area-inset-bottom); line-height: 1.5; color: var(--muted); }
+.auth-privacy-note { align-self: end; margin: 24px 0 0; font-size: 13px; padding: 0 12px env(safe-area-inset-bottom); line-height: 1.5; color: rgba(248, 246, 242, .85); text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
+.auth-privacy-note a { color: var(--surface); }
 .auth-privacy-note a { text-decoration: underline; }
 .registration-success-dialog {
   width: min(420px, calc(100vw - 32px));
@@ -1931,6 +1944,18 @@ html:has(.app-shell.search-compact), html:has(.app-shell.search-compact) body { 
   animation-delay: calc(30ms + var(--i, 0) * 18ms);
 }
 /* Just marked as tasted: the button bounces and the check pops in. */
+/* Visitato / Salva: short pop on the button, the icon bounces when switching on. */
+.card-action.just-toggled-a { animation: action-pop-a .34s cubic-bezier(.22, 1, .36, 1); }
+.card-action.just-toggled-b { animation: action-pop-b .34s cubic-bezier(.22, 1, .36, 1); }
+.card-action:is(.selected-visited, .selected-favorite):is(.just-toggled-a, .just-toggled-b) svg {
+  animation: action-icon .46s cubic-bezier(.34, 1.56, .64, 1);
+}
+@keyframes action-pop-a { 0% { transform: scale(.92); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
+@keyframes action-pop-b { 0% { transform: scale(.92); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
+@keyframes action-icon { 0% { transform: scale(.3); } 55% { transform: scale(1.35); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .card-action.just-toggled-a, .card-action.just-toggled-b, .card-action svg { animation: none !important; }
+}
 .wine-tasted-button.just-tasted { animation: tasted-pop .34s cubic-bezier(.22, 1, .36, 1); }
 .wine-tasted-button.just-tasted svg { animation: tasted-check .42s cubic-bezier(.34, 1.56, .64, 1) backwards; animation-delay: .05s; }
 @keyframes tasted-check { from { opacity: 0; transform: scale(0) rotate(-45deg); } to { opacity: 1; transform: none; } }
@@ -2017,7 +2042,8 @@ html:has(.app-shell.search-compact), html:has(.app-shell.search-compact) body { 
 .auth-back {
   position: absolute;
   top: max(16px, env(safe-area-inset-top));
-  left: 16px;
+  /* Same column as the profile and privacy pages (560px, centred). */
+  left: max(16px, calc(50% - 280px));
   display: inline-flex;
   min-height: 48px;
   align-items: center;
