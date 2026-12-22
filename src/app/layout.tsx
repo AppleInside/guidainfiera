@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   icons: {
     icon: [{ url: '/favicon-guidainfiera.png?v=2', sizes: '32x32', type: 'image/png' }],
-    apple: '/apple-touch-icon.png',
+    apple: '/apple-touch-icon.png?v=3',
   },
   appleWebApp: { capable: true, statusBarStyle: 'black', title: 'Guida ai Vignaioli' },
   openGraph: {
