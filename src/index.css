@@ -1067,24 +1067,24 @@ a { color: inherit; }
   padding: 0 7px;
   border: 1px solid var(--line);
   border-radius: 7px;
-  background: transparent;
+  background: var(--surface);
   color: var(--muted);
   font-size: 12px;
   font-weight: 700;
 }
-/* Not tasted yet: light outline. Tasted: solid burgundy, white text, check icon — clearly different, also on touch. */
+/* Not tasted yet: white with outline (also inside green-tinted cards). Tasted: solid bright green, white text, check icon. */
 .wine-tasted-button { transition: background-color .18s ease, border-color .18s ease, color .18s ease; }
 @media (hover: hover) {
   .wine-tasted-button:not(.selected):hover { border-color: rgba(105, 12, 25, .45); color: var(--burgundy); background: #F6F2E9; }
 }
 .wine-tasted-button.selected {
-  border-color: var(--burgundy);
-  background: var(--burgundy);
-  color: var(--surface);
+  border-color: #16A34A;
+  background: #16A34A;
+  color: #FFFFFF;
   animation: tasted-pop .28s cubic-bezier(.22, 1, .36, 1);
 }
 @media (hover: hover) {
-  .wine-tasted-button.selected:hover { border-color: var(--burgundy-dark); background: var(--burgundy-dark); }
+  .wine-tasted-button.selected:hover { border-color: #15803D; background: #15803D; }
 }
 @keyframes tasted-pop { 0% { transform: scale(.94); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
 .wine-more { margin: 0; padding: 0 20px 18px; color: var(--muted); font-size: 14px; }
