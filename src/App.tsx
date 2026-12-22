@@ -254,6 +254,14 @@ const loadPersonalStore = (): PersonalStore => {
   };
 };
 
+type HomeView = 'home' | 'personal' | 'profile';
+// Survives the remount that happens when moving between "/" and "/la-mia-fiera".
+let lastHomeView: HomeView | null = null;
+const viewEnterClass = (from: HomeView | null, to: HomeView) => {
+  if (!from || from === to) return '';
+  return to === 'home' ? 'view-enter-back' : 'view-enter-forward';
+};
+
 function Home() {
   const { isSignedIn } = useUser();
   const [location, setLocation] = useLocation();
@@ -532,10 +540,20 @@ function Home() {
       document.removeEventListener('touchmove', onMove);
     };
   }, [searchFocused]);
+  // Light slide between search and "La mia fiera": forward slides in from the
+  // right, going back to the search slides in from the left.
+  const currentView: HomeView = showProfile ? 'profile' : showPersonalList ? 'personal' : 'home';
+  const [viewFor, setViewFor] = useState<HomeView>(currentView);
+  const [viewEnter, setViewEnter] = useState(() => viewEnterClass(lastHomeView, currentView));
+  if (viewFor !== currentView) {
+    setViewFor(currentView);
+    setViewEnter(viewEnterClass(viewFor, currentView));
+  }
+  useEffect(() => { lastHomeView = currentView; }, [currentView]);
   const searchStage = showPersonalList ? '' : compactSearch ? `search-active search-compact${searchFocused ? ' search-focused' : ''}` : 'search-idle';
 
   if (showProfile) return (
-    <main className="app-shell"><div className="wrap">
+    <main className="app-shell"><div className={`wrap ${viewEnter}`} key={currentView}>
       <ProfileSyncPanel status={personalSync.status} error={personalSync.error}
         guestHasData={personalSync.guestHasData} onImportGuest={personalSync.importGuest}
         onRetry={personalSync.retry} onDelete={personalSync.clear} />
@@ -546,7 +564,7 @@ function Home() {
 
   return (
     <main data-testid="home-shell" data-search-mode={showPersonalList ? 'personal' : searchFocused || searchResults.hasSearch ? 'compact' : 'idle'} className={`app-shell ${feedbackPanelVisible ? '' : 'feedback-dismissed'} ${searchStage}`}>
-      <div className="wrap">
+      <div className={`wrap ${viewEnter}`} key={currentView}>
         {showPersonalList ? (
           <section className="personal-page" aria-label="La mia fiera" data-testid="page-personal-list">
             <header className="personal-page-header">

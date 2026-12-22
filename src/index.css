@@ -970,7 +970,7 @@ a { color: inherit; }
 }
 .card-action:last-child { width: 96px; }
 .card-action:hover:not(.selected-visited):not(.selected-favorite) { border-color: var(--line); background: var(--warm); color: var(--ink); }
-.card-action.selected-visited { border-color: #17623A; background: #17623A; color: #FFFFFF; }
+.card-action.selected-visited { border-color: var(--burgundy); background: var(--burgundy); color: var(--surface); }
 .card-action.selected-favorite { border-color: var(--burgundy); background: var(--burgundy); color: var(--surface); }
 .site-link {
   display: inline-flex;
@@ -1072,19 +1072,19 @@ a { color: inherit; }
   font-size: 12px;
   font-weight: 700;
 }
-/* Not tasted yet: white with outline (also inside green-tinted cards). Tasted: solid bright green, white text, check icon. */
+/* Not tasted yet: white with outline (also inside green-tinted cards). Tasted: lime with burgundy text, like the stand badge. */
 .wine-tasted-button { transition: background-color .18s ease, border-color .18s ease, color .18s ease; }
 @media (hover: hover) {
   .wine-tasted-button:not(.selected):hover { border-color: rgba(105, 12, 25, .45); color: var(--burgundy); background: #F6F2E9; }
 }
 .wine-tasted-button.selected {
-  border-color: #16A34A;
-  background: #16A34A;
-  color: #FFFFFF;
+  border-color: var(--lime);
+  background: var(--lime);
+  color: var(--burgundy);
   animation: tasted-pop .28s cubic-bezier(.22, 1, .36, 1);
 }
 @media (hover: hover) {
-  .wine-tasted-button.selected:hover { border-color: #15803D; background: #15803D; }
+  .wine-tasted-button.selected:hover { border-color: #AEBD12; background: #AEBD12; }
 }
 @keyframes tasted-pop { 0% { transform: scale(.94); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
 .wine-more { margin: 0; padding: 0 20px 18px; color: var(--muted); font-size: 14px; }
@@ -1898,3 +1898,13 @@ html:has(.app-shell.search-compact), html:has(.app-shell.search-compact) body { 
 .wine-item.is-search-match { margin-block: 8px; }
 .wine-item.is-search-match:first-child { margin-top: 12px; }
 .wine-item.is-search-match + .wine-item:not(.is-search-match) { border-top-color: transparent; }
+
+/* ---- Light page transitions: search <-> La mia fiera / profilo ---- */
+@keyframes view-in-forward { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes view-in-back { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+/* "backwards": no transform is left on .wrap once done, so sticky/fixed children behave normally. */
+.wrap.view-enter-forward { animation: view-in-forward .34s cubic-bezier(.22, 1, .36, 1) backwards; }
+.wrap.view-enter-back { animation: view-in-back .34s cubic-bezier(.22, 1, .36, 1) backwards; }
+@media (prefers-reduced-motion: reduce) {
+  .wrap.view-enter-forward, .wrap.view-enter-back { animation: none; }
+}
