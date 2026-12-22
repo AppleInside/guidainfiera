@@ -2,6 +2,8 @@ import 'server-only';
 import { getAuthUser } from '@/server/supabase';
 import { NextResponse } from 'next/server';
 import { logger } from './logger';
+import { eq } from 'drizzle-orm';
+import { adminUsersTable, db } from '@workspace/db';
 
 export const json = (body: unknown, status = 200, headers?: HeadersInit) =>
   NextResponse.json(body, { status, headers });
@@ -18,12 +20,18 @@ export async function requireAdmin(): Promise<NextResponse | null> {
     return json({ error: 'Authorization unavailable' }, 503, noStore);
   }
   if (!user) return json({ error: 'Unauthorized' }, 401, noStore);
-  const expected = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-  if (!expected) return json({ error: 'Forbidden' }, 403, noStore);
-  // Email uguale e verificata (conferma via email oppure login Google).
-  const isAllowed = user.email?.trim().toLowerCase() === expected && Boolean(user.email_confirmed_at);
-  if (!isAllowed) return json({ error: 'Forbidden' }, 403, noStore);
-  return null;
+  // Email verificata (conferma via email oppure login Google), poi ADMIN_EMAIL o tabella admin_users.
+  const email = user.email?.trim().toLowerCase();
+  if (!email || !user.email_confirmed_at) return json({ error: 'Forbidden' }, 403, noStore);
+  if (email === process.env.ADMIN_EMAIL?.trim().toLowerCase()) return null;
+  try {
+    const [row] = await db.select({ email: adminUsersTable.email }).from(adminUsersTable)
+      .where(eq(adminUsersTable.email, email)).limit(1);
+    if (row) return null;
+  } catch (error) {
+    logger.warn({ err: error instanceof Error ? error.message : String(error) }, 'Admin list unavailable');
+  }
+  return json({ error: 'Forbidden' }, 403, noStore);
 }
 
 /** Equivalente di requireSameOrigin (Express). */

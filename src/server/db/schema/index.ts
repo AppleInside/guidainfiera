@@ -22,3 +22,4 @@ export * from "./journey-events";
 export * from "./mqtt-config";
 export * from "./personal-profiles";
 export * from "./feedback-messages";
+export * from "./admin-users";
