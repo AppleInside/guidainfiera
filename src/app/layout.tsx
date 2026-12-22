@@ -4,7 +4,7 @@ import { Providers } from './providers';
 import '@/index.css';
 
 export const metadata: Metadata = {
-  title: 'Guida ai Vignaioli in Fiera',
+  title: 'Guida in Fiera',
   description: 'Trova tutti i banchi in fiera cercando per vino, vignaiolo o regione. Consulta padiglione, corsia, stand e vini censiti.',
   robots: { index: true, follow: true },
   manifest: '/manifest.webmanifest',
@@ -14,13 +14,13 @@ export const metadata: Metadata = {
   },
   appleWebApp: { capable: true, statusBarStyle: 'black', title: 'Guida in Fiera' },
   openGraph: {
-    title: 'Guida ai Vignaioli in Fiera',
+    title: 'Guida in Fiera',
     description: 'Trova tutti i banchi in fiera cercando per vino, vignaiolo o regione.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Guida ai Vignaioli in Fiera',
+    title: 'Guida in Fiera',
     description: 'Trova tutti i banchi in fiera cercando per vino, vignaiolo o regione.',
   },
 };

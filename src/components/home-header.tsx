@@ -57,7 +57,7 @@ export function HomeHeader({ basePath, count, hidden, onOpenPersonal, onOpenIntr
       <a className="brand" href={`${basePath}/` || '/'} data-testid="link-home">
         <h1 className="brand-name has-logo">
           <img className="brand-logo" src={`${basePath}/guidainfiera-logo-dark.png?v=2`}
-            width={1065} height={219} alt="Guidainfiera — Guida ai Vignaioli in Fiera" />
+            width={1065} height={219} alt="Guida in Fiera" />
         </h1>
       </a>
       <div className="topbar-actions">

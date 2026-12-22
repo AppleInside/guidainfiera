@@ -169,7 +169,7 @@ function AdminShell({ children }: { children: ReactNode }) {
         <header className="admin-header">
           <Link className="admin-brand" href="/" data-testid="link-admin-home">
             <img className="brand-logo admin-brand-logo" src="/guidainfiera-logo-dark.png?v=2"
-              width={1065} height={219} alt="Guidainfiera — Torna alla guida" />
+              width={1065} height={219} alt="Guida in Fiera — Torna alla guida" />
           </Link>
           <Link className="admin-back-link" href="/" data-testid="link-back-to-guide">
             <ArrowLeft size={16} aria-hidden="true" />

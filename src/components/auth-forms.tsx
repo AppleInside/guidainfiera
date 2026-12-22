@@ -106,7 +106,7 @@ export function SignInForm({ destination, allowSignUp, returnToList }: { destina
   }
 
   return (
-    <AuthCard title="Accedi a Guidainfiera" subtitle="Ritrova le tue liste su ogni dispositivo.">
+    <AuthCard title="Accedi a Guida in Fiera" subtitle="Ritrova le tue liste su ogni dispositivo.">
       <GoogleButton next={destination} />
       <form className="auth-form" onSubmit={(e) => void onSubmit(e)}>
         <label className="auth-field">Email

@@ -112,7 +112,7 @@ const basePath = '';
 
 const feedbackNotUsefulMailto = () => {
   const vote = 'No, non mi è stata utile';
-  const subject = 'Feedback Guida ai Vignaioli in Fiera: non utile';
+  const subject = 'Feedback Guida in Fiera: non utile';
   const body = `Ciao,\n\n${vote}.\n\nVorrei aggiungere: `;
   return `mailto:${developerEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 };
@@ -546,7 +546,7 @@ function Home() {
               pageTitle
             />
             <footer className="legal-disclaimer personal-page-disclaimer" data-testid="legal-disclaimer">
-              Guida ai Vignaioli in Fiera è un’app indipendente.{' '}
+              Guida in Fiera è un’app indipendente.{' '}
               <button className="analytics-preferences-link" type="button" onClick={analytics.reopen} data-testid="button-analytics-preferences">
                 Preferenze statistiche
               </button>
@@ -707,7 +707,7 @@ function Home() {
                 </div>
                 <a
                   className="contact-link"
-                  href={`mailto:${developerEmail}?subject=${encodeURIComponent('Suggerimento - Guida ai Vignaioli in Fiera')}`}
+                  href={`mailto:${developerEmail}?subject=${encodeURIComponent('Suggerimento - Guida in Fiera')}`}
                   data-testid="contact-developer"
                 >
                   <Mail size={18} aria-hidden="true" />
@@ -717,7 +717,7 @@ function Home() {
             )}
 
             <footer className="legal-disclaimer" data-testid="legal-disclaimer">
-              Guida ai Vignaioli in Fiera è un’app indipendente.{' '}
+              Guida in Fiera è un’app indipendente.{' '}
               <button className="analytics-preferences-link" type="button" onClick={analytics.reopen} data-testid="button-analytics-preferences">
                 Preferenze statistiche
               </button>

@@ -11,9 +11,9 @@ export function PrivacyPage() {
       <p className="psp-lead">Informativa aggiornata il 27 ottobre 2026. La guida è utilizzabile senza account e senza statistiche.</p>
       <section className="psp-card">
         <h2>Gestore e contatti</h2>
-        <p>Per informazioni sul trattamento e per esercitare i tuoi diritti, contatta il gestore di Guidainfiera:
+        <p>Per informazioni sul trattamento e per esercitare i tuoi diritti, contatta il gestore di Guida in Fiera:
           {' '}<a href="mailto:an.mindmash@gmail.com">an.mindmash@gmail.com</a>.
-          Guidainfiera è un’app indipendente e non ufficiale.</p>
+          Guida in Fiera è un’app indipendente e non ufficiale.</p>
         <h2>Uso senza profilo</h2>
         <p>Preferiti, produttori visitati, vini assaggiati e valutazioni sono salvati nel browser.
           Non vengono sincronizzati con un account finché non accedi e scegli di importarli.

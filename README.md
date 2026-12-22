@@ -1,4 +1,4 @@
-# Guida ai Vignaioli in Fiera
+# Guida in Fiera
 
 Web app (PWA) per orientarsi al **Mercato dei Vini 2026**: si cerca per vino, vignaiolo o regione
 e si trovano subito padiglione, corsia, stand e vini censiti di ogni banco.

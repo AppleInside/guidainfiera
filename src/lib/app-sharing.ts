@@ -1,7 +1,7 @@
 import { publicAppUrl } from './sharing-footer.ts';
 
 export const appShareMessage = [
-  'Vai in fiera? Prova Guida ai Vignaioli in Fiera!',
+  'Vai in fiera? Prova Guida in Fiera!',
   '',
   'Cerca vini e vignaioli, trova padiglione e stand e salva preferiti, banchi visitati e vini assaggiati per organizzare la tua visita.',
   '',

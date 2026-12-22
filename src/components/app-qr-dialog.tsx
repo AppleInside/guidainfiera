@@ -47,7 +47,7 @@ export function AppQrDialog({
             marginSize={4}
             bgColor="#FFFFFF"
             fgColor="#000000"
-            title="Apri Guida ai Vignaioli in Fiera"
+            title="Apri Guida in Fiera"
           />
         </div>
         <a className="app-qr-link" href={publicAppUrl} target="_blank" rel="noopener noreferrer">

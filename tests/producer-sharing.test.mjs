@@ -25,7 +25,7 @@ test('visited and favorite messages encode names, location and stand correctly',
     assert.ok(text.includes('1. Tenuta l’Apparita\nMìlano · Lombardia\nPadiglione 29 · Corsia F · Stand 14'));
     assert.ok(text.includes('2. Vini & Vigne\nVeneto'));
     assert.ok(text.endsWith(sharingFooter));
-    assert.ok(text.includes('Condiviso da Guida ai Vignaioli in Fiera'));
+    assert.ok(text.includes('Condiviso da Guida in Fiera'));
     assert.ok(text.includes('Provala anche tu per organizzare la tua visita in fiera!'));
     const shared = new URL(text.split('\n').at(-1));
     assert.equal(shared.origin, 'https://guidainfiera.it');
