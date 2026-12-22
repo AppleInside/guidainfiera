@@ -277,6 +277,8 @@ const loadPersonalStore = (): PersonalStore => {
 type HomeView = 'home' | 'personal' | 'profile';
 // Survives the remount that happens when moving between "/" and "/la-mia-fiera".
 let lastHomeView: HomeView | null = null;
+// Search requested from "La mia fiera": the home is a new instance, so it is handed over here.
+let pendingHomeSearch: string | null = null;
 const viewEnterClass = (from: HomeView | null, to: HomeView) => {
   if (!from || from === to) return '';
   return to === 'home' ? 'view-enter-back' : 'view-enter-forward';
@@ -288,7 +290,7 @@ function Home() {
   const showPersonalList = location === '/la-mia-fiera';
   const showProfile = location === '/profilo';
   const registrationComplete = location === '/registrazione-completata';
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(() => (location === '/' && pendingHomeSearch) || '');
   const [expandedProducerKey, setExpandedProducerKey] = useState<string | null>(null);
   const personalSync = usePersonalSync(loadPersonalStore);
   const personalStore = personalSync.store;
@@ -646,6 +648,7 @@ function Home() {
     setViewEnter(viewEnterClass(viewFor, currentView));
   }
   useEffect(() => { lastHomeView = currentView; }, [currentView]);
+  useEffect(() => { if (location === '/') pendingHomeSearch = null; }, [location]);
   const searchStage = showPersonalList ? '' : compactSearch ? `search-active search-compact${searchFocused ? ' search-focused' : ''}` : 'search-idle';
 
   if (showProfile) return (
@@ -689,7 +692,7 @@ function Home() {
               onRemoveFavorite={(key) => togglePersonalValue('favorites', key, 'producer_favorite', producerDirectory.get(key)?.name ?? key)}
               onSearchProducer={(producerName) => {
                 sendJourneyEvent({ kind: 'favorite_reopen', entityId: analyticsEntityId(producerKey({ name: producerName })) });
-                handleQueryChange(producerName);
+                pendingHomeSearch = producerName;
                 setSearchFocused(false);
                 setLocation('/');
               }}
