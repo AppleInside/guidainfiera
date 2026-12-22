@@ -1350,10 +1350,11 @@ a { color: inherit; }
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 440px);
+  grid-template-rows: 1fr auto;
   justify-content: center;
   min-height: 100dvh;
   place-items: center;
-  padding: calc(max(28px, env(safe-area-inset-top)) + 56px) 16px 28px;
+  padding: calc(max(28px, env(safe-area-inset-top)) + 56px) 16px 20px;
   background:
     radial-gradient(ellipse at 50% 0%, rgba(193, 209, 25, .15), transparent 42%),
     var(--warm);
@@ -1477,7 +1478,7 @@ a { color: inherit; }
 }
 .auth-back-link, .auth-privacy-note { color: var(--ink); max-width: 400px; text-align: center; }
 .auth-back-link { display: inline-flex; align-items: center; min-height: 44px; }
-.auth-privacy-note { font-size: 13px; padding: 12px; line-height: 1.5; }
+.auth-privacy-note { align-self: end; margin: 24px 0 0; font-size: 13px; padding: 0 12px env(safe-area-inset-bottom); line-height: 1.5; color: var(--muted); }
 .auth-privacy-note a { text-decoration: underline; }
 .registration-success-dialog {
   width: min(420px, calc(100vw - 32px));
