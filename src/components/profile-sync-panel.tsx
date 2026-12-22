@@ -3,16 +3,22 @@
 import { useState } from 'react';
 import { useSignOut, useUser } from '@/lib/auth';
 import { Link } from '@/lib/router';
-import { ChevronLeft, LogOut, Trash2 } from 'lucide-react';
+import { ChevronLeft, LogOut, Star, Trash2 } from 'lucide-react';
 import './profile-sync-panel.css';
 
 type ProfileSyncPanelProps = {
   status: string;
   error: string | null;
-  guestHasData: boolean;
+  guestPreview: GuestPreviewGroup[] | null;
   onImportGuest: () => void;
+  onDiscardGuest: () => void;
   onRetry: () => void;
   onDelete: () => Promise<void>;
+};
+
+export type GuestPreviewGroup = {
+  title: string;
+  items: { key: string; label: string; detail?: string; rating?: number }[];
 };
 
 const STATUS_LABELS: Record<string, { label: string; tone: string }> = {
@@ -23,13 +29,15 @@ const STATUS_LABELS: Record<string, { label: string; tone: string }> = {
   error: { label: 'Sincronizzazione non riuscita', tone: 'error' },
 };
 
-export function ProfileSyncPanel({ status, error, guestHasData, onImportGuest, onRetry, onDelete }: ProfileSyncPanelProps) {
+export function ProfileSyncPanel({ status, error, guestPreview, onImportGuest, onDiscardGuest, onRetry, onDelete }: ProfileSyncPanelProps) {
   const { isLoaded, isSignedIn, user } = useUser();
   const signOut = useSignOut();
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteMsg, setDeleteMsg] = useState<string | null>(null);
-  const [imported, setImported] = useState(false);
+  const [guestOutcome, setGuestOutcome] = useState<string | null>(null);
+  const [confirmingDiscard, setConfirmingDiscard] = useState(false);
+  const guestCount = guestPreview?.reduce((sum, group) => sum + group.items.length, 0) ?? 0;
 
   const info = STATUS_LABELS[status] ?? { label: status, tone: 'pending' };
   const isError = status === 'error' || !!error;
@@ -94,19 +102,67 @@ export function ProfileSyncPanel({ status, error, guestHasData, onImportGuest, o
             )}
           </div>
 
-          {guestHasData && (
-            <div className="psp-card">
-              <h2 className="psp-h2">Dati su questo dispositivo</h2>
+          {guestPreview && (
+            <div className="psp-card" aria-labelledby="psp-guest-title">
+              <h2 id="psp-guest-title" className="psp-h2">Dati su questo dispositivo</h2>
               <p className="psp-text">
-                Hai salvato elementi senza account. Importandoli verranno uniti a quelli del profilo: nulla di già sincronizzato viene sovrascritto.
+                Prima di accedere hai salvato {guestCount === 1 ? '1 elemento' : `${guestCount} elementi`} su questo dispositivo.
+                Controllali e scegli se unirli al profilo o scartarli.
               </p>
-              <button type="button" className="psp-btn psp-primary" disabled={imported || status !== 'synced'}
-                onClick={() => { onImportGuest(); setImported(true); }}>
-                {imported ? 'Importazione avviata' : 'Unisci al mio profilo'}
-              </button>
-              {status !== 'synced' && !imported && <p className="psp-text">Attendi la sincronizzazione prima di importare.</p>}
+              <div className="psp-guest-list" tabIndex={0} aria-label="Elementi salvati su questo dispositivo">
+                {guestPreview.map((group) => (
+                  <div key={group.title} className="psp-guest-group">
+                    <p className="psp-guest-title">{group.title} <span>{group.items.length}</span></p>
+                    <ul>
+                      {group.items.map((item) => (
+                        <li key={item.key}>
+                          <span className="psp-guest-name">
+                            {item.label}
+                            {item.detail && <small>{item.detail}</small>}
+                          </span>
+                          {item.rating ? (
+                            <span className="psp-guest-rating" aria-label={`${item.rating} stelle su 5`}>
+                              <Star size={13} fill="currentColor" strokeWidth={0} aria-hidden="true" />{item.rating}
+                            </span>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+              {!confirmingDiscard ? (
+                <>
+                  <div className="psp-actions">
+                    <button type="button" className="psp-btn psp-primary" disabled={status !== 'synced'}
+                      onClick={() => { onImportGuest(); setGuestOutcome('Dati uniti al tuo profilo.'); }}>
+                      Unisci al profilo
+                    </button>
+                    <button type="button" className="psp-btn psp-secondary" onClick={() => setConfirmingDiscard(true)}>
+                      Scarta
+                    </button>
+                  </div>
+                  {status !== 'synced' && <p className="psp-text">Attendi la sincronizzazione prima di unirli.</p>}
+                  <p className="psp-text psp-note">Unendoli, nulla di ciò che è già nel profilo viene sovrascritto.</p>
+                </>
+              ) : (
+                <div className="psp-confirm" role="alertdialog" aria-labelledby="psp-discard-t">
+                  <p id="psp-discard-t" className="psp-confirm-title">Scartare questi dati?</p>
+                  <p className="psp-text">Verranno cancellati da questo dispositivo. Il tuo profilo non cambia.</p>
+                  <div className="psp-actions">
+                    <button type="button" className="psp-btn psp-danger"
+                      onClick={() => { onDiscardGuest(); setConfirmingDiscard(false); setGuestOutcome('Dati del dispositivo scartati.'); }}>
+                      Sì, scarta
+                    </button>
+                    <button type="button" className="psp-btn psp-secondary" onClick={() => setConfirmingDiscard(false)}>
+                      Annulla
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
+          {!guestPreview && guestOutcome && <p className="psp-outcome" role="status">{guestOutcome}</p>}
 
           <div className="psp-management-actions" role="group" aria-label="Azioni profilo">
             {!confirming ? (

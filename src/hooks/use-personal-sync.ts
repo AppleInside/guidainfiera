@@ -36,11 +36,18 @@ export function usePersonalSync(loadGuest: () => Store) {
   const controller = useRef<AbortController | null>(null);
   const [status, setStatus] = useState(userId ? 'loading' : 'local');
   const [error, setError] = useState<string | null>(null);
-  const [guestHasData, setGuestHasData] = useState(() => {
+  // Lists saved on this device before signing in: shown for review, then merged or discarded.
+  const [guestLists, setGuestLists] = useState<PersonalLists | null>(() => {
+    if (!userId) return null;
     const guest = loadGuest().state;
-    return Boolean(guest.visited.length || guest.favorites.length || guest.tasted.length ||
-      Object.keys(guest.tastedRatings).length || Object.keys(guest.producerRatings).length);
+    return guest.visited.length || guest.favorites.length || guest.tasted.length ||
+      Object.keys(guest.tastedRatings).length || Object.keys(guest.producerRatings).length ? guest : null;
   });
+  const guestHasData = guestLists !== null;
+  const forgetGuest = () => {
+    try { localStorage.removeItem(guestKey); } catch { /* storage unavailable: nothing to remove */ }
+    setGuestLists(null);
+  };
   const persist = useCallback((state: PersonalLists) => {
     let storageStatus: Store['status'] = 'ready';
     try { localStorage.setItem(key, JSON.stringify(userId ? { state, pending: pending.current } : state)); }
@@ -90,8 +97,9 @@ export function usePersonalSync(loadGuest: () => Store) {
           : 'Sincronizzazione non riuscita. Le modifiche restano su questo browser e verranno ritentate.');
       }
     };
-    flight.current = work().finally(() => { flight.current = null; });
-    return flight.current;
+    const run: Promise<void> = work().finally(() => { if (flight.current === run) flight.current = null; });
+    flight.current = run;
+    return run;
   }, [userId, persist]);
 
   useEffect(() => {
@@ -104,7 +112,8 @@ export function usePersonalSync(loadGuest: () => Store) {
     document.addEventListener('visibilitychange', visible);
     const interval = window.setInterval(visible, 15000);
     return () => {
-      active.current = false; controller.current?.abort();
+      // An aborted run must not be reused when the effect mounts again.
+      active.current = false; controller.current?.abort(); flight.current = null;
       window.clearInterval(interval);
       window.removeEventListener('online', retry);
       window.removeEventListener('focus', retry);
@@ -119,10 +128,12 @@ export function usePersonalSync(loadGuest: () => Store) {
     persist(next);
     if (userId) { setStatus('syncing'); void sync(); }
   };
+  // The merged lists are queued in the account cache first, so the device copy can go.
   const importGuest = () => {
     update((state) => importLists(state, loadGuest().state));
-    setGuestHasData(false);
+    forgetGuest();
   };
+  const discardGuest = forgetGuest;
   const clear = async () => {
     if (!userId) return;
     deleting.current = true;
@@ -139,5 +150,5 @@ export function usePersonalSync(loadGuest: () => Store) {
       throw e;
     } finally { deleting.current = false; }
   };
-  return { store, storeRef, update, status, error, guestHasData, importGuest, retry: () => { void sync(); }, clear };
+  return { store, storeRef, update, status, error, guestHasData, guestLists, importGuest, discardGuest, retry: () => { void sync(); }, clear };
 }

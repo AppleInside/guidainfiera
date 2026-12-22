@@ -56,7 +56,7 @@ import { hasSubmittedFeedback, markFeedbackSubmitted, resetFeedbackSubmitted } f
 import { sendJourneyEvent, setJourneySearchContext } from '@/lib/journey-tracking';
 import { FairSurvey } from '@/components/fair-survey';
 import { usePersonalSync } from '@/hooks/use-personal-sync';
-import { ProfileSyncPanel } from '@/components/profile-sync-panel';
+import { ProfileSyncPanel, type GuestPreviewGroup } from '@/components/profile-sync-panel';
 import { PersonalAccountMenu } from '@/components/personal-account-menu';
 import { hasSeenIntroGuide, markIntroGuideSeen } from '@/lib/intro-preference';
 import NotFound from '@/views/not-found';
@@ -139,6 +139,29 @@ const wineKey = (wine: WineRecord) =>
     normalizeText(wine.vintage),
     normalizeText(`${wine.appellation}|${wine.type}`),
   ].join('|');
+
+let wineDirectory: Map<string, WineRecord> | null = null;
+/** Readable preview of saved lists (names instead of internal keys), for the profile page. */
+const describePersonalLists = (lists: PersonalState): GuestPreviewGroup[] => {
+  wineDirectory ??= new Map(wines.map((wine) => [wineKey(wine), wine]));
+  const producerItem = (key: string) => ({
+    key, label: producerDirectory.get(key)?.name ?? key, rating: lists.producerRatings[key],
+  });
+  const wineItem = (key: string) => {
+    const wine = wineDirectory!.get(key);
+    const label = wine ? [wine.name, wine.vintage].filter(Boolean).join(' ') : key;
+    const detail = wine ? producerDirectory.get(producerKey(wine))?.name ?? wine.producer : undefined;
+    return { key, label, detail, rating: lists.tastedRatings[key] };
+  };
+  const listed = new Set([...lists.visited, ...lists.favorites]);
+  return [
+    { title: 'Visitati', items: lists.visited.map(producerItem) },
+    { title: 'Preferiti', items: lists.favorites.map(producerItem) },
+    { title: 'Assaggiati', items: lists.tasted.map(wineItem) },
+    { title: 'Banchi valutati', items: Object.keys(lists.producerRatings).filter((key) => !listed.has(key)).map(producerItem) },
+    { title: 'Vini valutati', items: Object.keys(lists.tastedRatings).filter((key) => !lists.tasted.includes(key)).map(wineItem) },
+  ].filter((group) => group.items.length > 0);
+};
 
 const stableId = (value: string) =>
   normalizeText(value).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80) || 'item';
@@ -628,7 +651,8 @@ function Home() {
   if (showProfile) return (
     <main className="app-shell"><div className={`wrap ${viewEnter}`} key={currentView}>
       <ProfileSyncPanel status={personalSync.status} error={personalSync.error}
-        guestHasData={personalSync.guestHasData} onImportGuest={personalSync.importGuest}
+        guestPreview={personalSync.guestLists ? describePersonalLists(personalSync.guestLists) : null}
+        onImportGuest={personalSync.importGuest} onDiscardGuest={personalSync.discardGuest}
         onRetry={personalSync.retry} onDelete={personalSync.clear} />
     </div></main>
   );

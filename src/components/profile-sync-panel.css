@@ -61,3 +61,17 @@
 @keyframes psp-pulse { 50% { opacity: .45; } }
 @media (max-width: 380px) { .psp-actions { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .psp-dot, .psp-skel { animation: none !important; } }
+
+/* Anteprima dei dati salvati sul dispositivo prima dell'accesso */
+.psp-guest-list { display: grid; gap: 12px; max-height: 300px; overflow-y: auto; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--warm); overscroll-behavior: contain; }
+.psp-guest-list:focus-visible { outline: 2px solid var(--burgundy); outline-offset: 2px; }
+.psp-guest-group { display: grid; gap: 6px; }
+.psp-guest-title { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--burgundy); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.psp-guest-title span { min-width: 20px; padding: 1px 7px; border-radius: 999px; background: var(--surface); font-size: 11px; letter-spacing: 0; text-align: center; }
+.psp-guest-group ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.psp-guest-group li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 9px; background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.3; }
+.psp-guest-name { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.psp-guest-name small { color: var(--muted); font-size: 12px; font-weight: 500; }
+.psp-guest-rating { display: inline-flex; flex-shrink: 0; align-items: center; gap: 3px; color: #B7791F; font-size: 13px; font-weight: 700; }
+.psp-note { font-size: 13px; }
+.psp-outcome { margin: 0; padding: 10px 12px; border-radius: 10px; background: #EFF8F2; color: #17623A; font-size: 14px; font-weight: 600; }
