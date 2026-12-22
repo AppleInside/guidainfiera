@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   ArrowUp,
   ChevronDown,
+  Ban,
   Check,
   ClipboardList,
   ExternalLink,
@@ -354,11 +355,17 @@ function Home() {
     if (!wine) return;
     const key = wineKey(wine);
     const alreadyTasted = personalStoreRef.current.state.tasted.includes(key);
-    updatePersonal((current) => ({
-      ...current,
-      tasted: current.tasted.includes(key) ? current.tasted : [...current.tasted, key],
-      tastedRatings: { ...current.tastedRatings, [key]: rating },
-    }));
+    // rating 0 = "nessuna stella": the wine is marked as tasted, without a rating.
+    updatePersonal((current) => {
+      const tastedRatings = { ...current.tastedRatings };
+      if (rating > 0) tastedRatings[key] = rating;
+      else delete tastedRatings[key];
+      return {
+        ...current,
+        tasted: current.tasted.includes(key) ? current.tasted : [...current.tasted, key],
+        tastedRatings,
+      };
+    });
     if (!alreadyTasted) {
       analytics.track({
         metric: 'wine_tasted',
@@ -367,12 +374,14 @@ function Home() {
         action: 'added',
       }, analyticsEntityId(key));
     }
-    analytics.track({
-      metric: 'wine_rating',
-      dimensionKey: analyticsEntityId(key),
-      label: `${wine.name} — ${wine.producer}`.slice(0, 120),
-      action: ratingAction(rating),
-    });
+    if (rating > 0) {
+      analytics.track({
+        metric: 'wine_rating',
+        dimensionKey: analyticsEntityId(key),
+        label: `${wine.name} — ${wine.producer}`.slice(0, 120),
+        action: ratingAction(rating),
+      });
+    }
     setWineRatingTarget(null);
   };
 
@@ -854,11 +863,21 @@ function Home() {
               <DialogTitle className="feedback-dialog-title">Quanto ti è piaciuto?</DialogTitle>
               <DialogDescription className="feedback-dialog-description">
                 {wineRatingTarget
-                  ? `Valuta “${wineRatingTarget.name}” da 1 a 5 stelle.`
-                  : 'Scegli una valutazione da 1 a 5 stelle.'}
+                  ? `Valuta “${wineRatingTarget.name}” da 1 a 5 stelle, oppure senza stelle.`
+                  : 'Scegli una valutazione da 1 a 5 stelle, oppure senza stelle.'}
               </DialogDescription>
             </DialogHeader>
             <div className="feedback-star-picker" role="group" aria-label="Valuta questo vino da 1 a 5 stelle">
+              <button
+                className="feedback-star-button feedback-star-none"
+                type="button"
+                aria-label="Nessuna stella"
+                title="Nessuna stella"
+                data-testid="button-wine-rating-0"
+                onClick={() => saveWineRating(0)}
+              >
+                <Ban size={26} strokeWidth={1.8} aria-hidden="true" />
+              </button>
               {[1, 2, 3, 4, 5].map((rating) => (
                 <button
                   key={rating}

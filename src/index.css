@@ -790,6 +790,10 @@ a { color: inherit; }
 .feedback-star-button svg { fill: transparent; transition: fill .16s ease; }
 .feedback-star-button:hover svg,
 .feedback-star-button:focus-visible svg { fill: var(--lime); }
+/* "Nessuna stella": first in the row, muted and set apart from the stars. */
+.feedback-star-button.feedback-star-none { margin-right: 6px; color: var(--muted); }
+.feedback-star-button.feedback-star-none:hover svg,
+.feedback-star-button.feedback-star-none:focus-visible svg { fill: transparent; color: var(--burgundy); }
 .back-to-top {
   position: fixed;
   z-index: 30;
@@ -1757,9 +1761,15 @@ a { color: inherit; }
   top: 0;
   margin: 0 auto;
   padding: max(10px, env(safe-area-inset-top)) 0 8px;
-  animation: search-settle .28s ease-out;
+  /* moved by the slide in use-search-viewport.ts */
 }
-.app-shell.search-compact .search-guidance { display: none; }
+/* The guidance line collapses with the dock (all sizes) instead of vanishing in one frame. */
+.app-shell .search-guidance {
+  max-height: var(--search-guidance-height, 48px);
+  overflow: hidden;
+  transition: max-height .32s cubic-bezier(.22, 1, .36, 1), margin .32s cubic-bezier(.22, 1, .36, 1), opacity .18s ease;
+}
+.app-shell.search-compact .search-guidance { max-height: 0; margin-top: 0; margin-bottom: 0; opacity: 0; }
 .app-shell.search-compact .search-panel {
   padding: 8px;
   border-color: var(--line);
@@ -1813,6 +1823,7 @@ a { color: inherit; }
   .menu-wrap { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .app-shell .search-guidance { transition: none !important; }
   .topbar, .menu-panel, .app-shell.search-compact .hero, .app-shell.search-compact .results-area { animation: none !important; transition: none !important; }
 }
 
@@ -1838,11 +1849,12 @@ html:has(.app-shell), html:has(.app-shell) body { background: #181719; }
   }
   .app-shell .search-guidance {
     display: block;
-    max-height: 48px;
+    max-height: var(--search-guidance-height, 48px);
     margin: 1px 5px 12px;
     overflow: hidden;
     opacity: 1;
-    transition: max-height .3s ease, margin .3s ease, opacity .22s ease;
+    /* Same duration and curve as the dock: the input moves in one continuous motion. */
+    transition: max-height .32s cubic-bezier(.22, 1, .36, 1), margin .32s cubic-bezier(.22, 1, .36, 1), opacity .18s ease;
   }
   .app-shell.search-compact .search-guidance { display: block; max-height: 0; margin: 0 5px; opacity: 0; }
   .app-shell.search-compact .results-area { animation: none; }
@@ -1868,3 +1880,8 @@ html:has(.app-shell), html:has(.app-shell) body { background: #181719; }
 }
 /* No rubber-band bounce while searching: it dragged the dock away from the top. */
 html:has(.app-shell.search-compact), html:has(.app-shell.search-compact) body { overscroll-behavior-y: none; }
+
+/* Highlighted wines (search matches) are boxed: keep them apart from each other and from the top of the list. */
+.wine-item.is-search-match { margin-block: 8px; }
+.wine-item.is-search-match:first-child { margin-top: 12px; }
+.wine-item.is-search-match + .wine-item:not(.is-search-match) { border-top-color: transparent; }

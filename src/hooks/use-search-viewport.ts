@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 export function searchViewportInsets(
   offsetTop: number,
@@ -55,9 +55,13 @@ export function useSearchViewport(compact: boolean, resultsKey: string) {
       host.style.setProperty('--search-viewport-top', `${insets.top}px`);
       host.style.setProperty('--search-safe-top', `${insets.safeTop}px`);
     };
+    const guidance = hero?.querySelector<HTMLElement>('.search-guidance') ?? null;
     const updateHeight = () => {
       if (!hero || !host) return;
       host.style.setProperty('--search-dock-height', `${hero.getBoundingClientRect().height}px`);
+      // Real height of the guidance line, so it collapses in step with the dock
+      // instead of waiting for an oversized max-height to shrink first.
+      if (guidance && !compact) host.style.setProperty('--search-guidance-height', `${guidance.scrollHeight}px`);
     };
     const schedule = () => {
       cancelAnimationFrame(frame);
@@ -78,6 +82,32 @@ export function useSearchViewport(compact: boolean, resultsKey: string) {
       window.removeEventListener('resize', schedule);
       probe.remove();
     };
+  }, [compact]);
+
+  // Desktop centres the idle search vertically (margin: auto), which CSS cannot
+  // animate: the dock would jump to the top in one frame. Slide it from where
+  // it was instead, with the same duration and curve used on mobile.
+  const lastTopRef = useRef<number | null>(null);
+  const panelTop = () => heroRef.current?.querySelector('.search-panel')?.getBoundingClientRect().top ?? null;
+  useEffect(() => {
+    // Where the panel is on screen now (mid-slide included), for the next switch.
+    lastTopRef.current = panelTop();
+  });
+  useLayoutEffect(() => {
+    const hero = heroRef.current;
+    const before = lastTopRef.current;
+    if (!hero || before === null) return;
+    const mobile = window.matchMedia('(max-width: 680px)').matches;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const now = panelTop();
+    if (now === null) return;
+    const delta = before - now;
+    if (mobile || reduce || Math.abs(delta) < 1 || typeof hero.animate !== 'function') return;
+    const animation = hero.animate(
+      [{ transform: `translateY(${delta}px)` }, { transform: 'translateY(0)' }],
+      { duration: 320, easing: 'cubic-bezier(.22, 1, .36, 1)' },
+    );
+    return () => animation.cancel();
   }, [compact]);
 
   // Entering the compact search (from the empty page) or getting new results:
