@@ -296,6 +296,7 @@ function Home() {
         body: JSON.stringify({ message }),
       });
       outcome = res.ok ? 'ok' : res.status === 429 ? 'throttled' : 'server';
+      if (!res.ok) console.warn('Parere non salvato: HTTP', res.status);
     } catch {
       outcome = 'error';
     }
