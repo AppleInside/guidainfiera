@@ -38,6 +38,7 @@ import {
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { HomeHeader } from '@/components/home-header';
+import { AppSkeleton } from '@/components/app-skeleton';
 import { ProducerWhatsAppShare } from '@/components/producer-whatsapp-share';
 import { trackShare } from '@/lib/usage-tracking';
 import { useResultExposures } from '@/hooks/use-result-exposures';
@@ -1479,7 +1480,7 @@ function PersonalGroup({
 
 export function HomeForIdentity() {
   const { isLoaded, user } = useUser();
-  if (!isLoaded) return <main className="app-shell"><div className="wrap" role="status">Caricamento…</div></main>;
+  if (!isLoaded) return <AppSkeleton />;
   return <Home key={user?.id ?? 'guest'} />;
 }
 

@@ -3,8 +3,9 @@
 // L'app originale era una SPA che legge localStorage/window già al primo render:
 // le viste vengono quindi renderizzate solo nel browser (niente SSR) per restare identiche.
 import dynamic from 'next/dynamic';
+import { AppSkeleton } from '@/components/app-skeleton';
 
-const loading = () => <main className="app-shell"><div className="wrap" role="status">Caricamento…</div></main>;
+const loading = () => <AppSkeleton />;
 
 export const HomeView = dynamic(() => import('@/App').then((m) => m.HomeForIdentity), { ssr: false, loading });
 export const SignInView = dynamic(() => import('@/App').then((m) => m.SignInPage), { ssr: false, loading });

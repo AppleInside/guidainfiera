@@ -2064,3 +2064,31 @@ html:has(.app-shell.search-compact), html:has(.app-shell.search-compact) body { 
 @media (max-width: 680px) {
   .auth-back-bar { width: calc(100% - 32px); }
 }
+
+/* Loading skeletons (refresh / first visit): same layout as the real views, softly pulsing. */
+.skel {
+  display: block;
+  border-radius: 10px;
+  background: rgba(248, 246, 242, .2);
+  animation: skel-pulse 1.3s ease-in-out infinite;
+}
+.skel-on-light { background: rgba(105, 12, 25, .11); }
+.skel-logo { width: 100%; aspect-ratio: 1065 / 219; border-radius: 14px; }
+.skel-button { height: 52px; border-radius: 12px; }
+.skel-menu { width: 52px; height: 52px; border-radius: 14px; }
+.skel-text { height: 1em; border-radius: 6px; }
+.search-guidance .skel-text { display: inline-block; vertical-align: middle; }
+.skel-input { animation: skel-pulse 1.3s ease-in-out infinite; }
+.skel-back { width: 176px; height: 52px; border-radius: 14px; }
+.skel-back-sm { width: 151px; height: 48px; border-radius: 11px; }
+.skel-stack { display: grid; gap: 14px; }
+.skel-title { width: min(190px, 55%); height: 44px; }
+.skel-line { height: 16px; }
+.skel-block { height: 82px; border-radius: 16px; }
+.skel-field { height: 48px; border-radius: 12px; }
+.skel-card { display: grid; gap: 10px; }
+.skel-card .skel-text { height: 14px; }
+@keyframes skel-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) {
+  .skel, .skel-input { animation: none; }
+}
