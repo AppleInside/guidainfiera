@@ -52,7 +52,7 @@ import { useSearchQueryAnalytics } from '@/hooks/use-search-query-analytics';
 import { useSearchViewport } from '@/hooks/use-search-viewport';
 import dataset from '@/data/catalogo.json';
 import { matchingWinesFirst, normalizeWineQuery, wineMatchesQuery } from '@/lib/wine-search';
-import { hasSubmittedFeedback, markFeedbackSubmitted, resetFeedbackSubmitted } from '@/lib/feedback-preference';
+import { hasSubmittedFeedback, markFeedbackSubmitted } from '@/lib/feedback-preference';
 import { sendJourneyEvent, setJourneySearchContext } from '@/lib/journey-tracking';
 import { FairSurvey } from '@/components/fair-survey';
 import { usePersonalSync } from '@/hooks/use-personal-sync';
@@ -380,9 +380,7 @@ function Home() {
   };
   const [surveyOpen, setSurveyOpen] = useState(false);
   const analytics = useAnalyticsConsent();
-  // DEBUG: forces the panel back even without statistics consent (votes are still sent only with consent).
-  const [feedbackDebug, setFeedbackDebug] = useState(false);
-  const feedbackPanelVisible = showFeedbackPanel && (analytics.consent === 'accepted' || feedbackDebug);
+  const feedbackPanelVisible = showFeedbackPanel && analytics.consent === 'accepted';
   const personal = personalStore.state;
   const snapshotFingerprint = useRef('');
   useEffect(() => {
@@ -896,24 +894,6 @@ function Home() {
               <button className="analytics-preferences-link" type="button" onClick={analytics.reopen} data-testid="button-analytics-preferences">
                 Preferenze statistiche
               </button>
-              {/* DEBUG: bring back the rating panel. Remove before the fair. */}
-              {!feedbackPanelVisible && (
-                <>
-                  {' · '}
-                  <button
-                    className="analytics-preferences-link"
-                    type="button"
-                    data-testid="button-debug-feedback"
-                    onClick={() => {
-                      resetFeedbackSubmitted();
-                      setFeedbackDebug(true);
-                      setShowFeedbackPanel(true);
-                    }}
-                  >
-                    Mostra valutazione (debug)
-                  </button>
-                </>
-              )}
             </footer>
           </div>
           </>

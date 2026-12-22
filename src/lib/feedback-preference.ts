@@ -24,13 +24,3 @@ export function markFeedbackSubmitted(storage?: FeedbackStorage): void {
     // Keep the card dismissed for this session even when storage is blocked.
   }
 }
-
-/** DEBUG: forget the answer so the "Ti è stata utile?" panel shows again. */
-export function resetFeedbackSubmitted(): void {
-  answeredThisSession = false;
-  try {
-    window.localStorage.removeItem(feedbackStorageKey);
-  } catch {
-    // Storage blocked: the session flag is enough.
-  }
-}
