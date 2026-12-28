@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode, RefObject } from 'react';
-import { ChevronLeft, Search, X } from 'lucide-react';
+import { ChevronLeft, List, Search, X } from 'lucide-react';
 import { PersonalAccountMenu } from '@/components/personal-account-menu';
 import { Link } from '@/lib/router';
 
@@ -11,7 +11,7 @@ import { Link } from '@/lib/router';
  */
 export function SearchHeader({
   headerRef, inputRef, screen, desktop, query, placeholder, toVisit, isSignedIn,
-  onQueryChange, onSubmit, onFocusChange, onHome, onOpenPersonal, onOpenMore, children,
+  onQueryChange, onSubmit, onFocusChange, onHome, onOpenPersonal, onOpenMore, onExplore, children,
 }: {
   headerRef: RefObject<HTMLElement | null>;
   inputRef: RefObject<HTMLInputElement | null>;
@@ -27,6 +27,7 @@ export function SearchHeader({
   onHome: () => void;
   onOpenPersonal: () => void;
   onOpenMore: () => void;
+  onExplore: () => void;
   children?: ReactNode;
 }) {
   const home = screen === 'home';
@@ -83,6 +84,11 @@ export function SearchHeader({
           </button>
         )}
       </form>
+      {home && (
+        <button className="explore-button" type="button" data-testid="button-explore" onClick={onExplore}>
+          <List size={22} strokeWidth={2.2} aria-hidden="true" />Esplora gli espositori
+        </button>
+      )}
       {desktop && (
         <nav className="header-nav" aria-label="Principale">
           <button className="header-button" type="button" aria-current={screen === 'personal' ? 'page' : undefined}

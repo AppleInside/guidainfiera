@@ -263,11 +263,9 @@ function Home() {
         .some((value) => value.includes(normalized));
     const matchingWines = hasSearch ? wines.filter(matchesWine) : [];
     const matchingWineProducerKeys = new Set(matchingWines.map(producerKey));
-    const matchedProducers = hasSearch
-      ? producers.filter((producer) =>
-        matchesProducerOrLocation(producer) || matchingWineProducerKeys.has(producerKey(producer)),
-      )
-      : [];
+    // Without text ("Esplora gli espositori") every stand is listed.
+    const matchedProducers = producers.filter((producer) =>
+      matchesProducerOrLocation(producer) || matchingWineProducerKeys.has(producerKey(producer)));
 
     const resultGroups: ProducerResult[] = matchedProducers
       .sort((a, b) => compareAlphabetically(a.name, b.name))
@@ -379,14 +377,15 @@ function Home() {
         onHome={goHome}
         onOpenPersonal={() => open(personalUrl)}
         onOpenMore={() => open(moreUrl)}
+        onExplore={() => open(listUrl)}
       />
 
       {listScreen && (
         <main className="page results-area" aria-live="polite">
-          <h1 className="sr-only">Risultati della ricerca</h1>
-          {searchResults.hasSearch && (
+          <h1 className="sr-only">{searchResults.hasSearch ? 'Risultati della ricerca' : 'Tutti gli espositori'}</h1>
+          {searchResults.groups.length > 0 && (
             <p className="results-summary">
-              <strong><span data-testid="text-matching-producers">{searchResults.groups.length}</span> {searchResults.groups.length === 1 ? 'banco' : 'banchi'}</strong>
+              <strong><span data-testid="text-matching-producers">{searchResults.groups.length.toLocaleString('it-IT')}</span> {searchResults.groups.length === 1 ? 'banco' : 'banchi'}</strong>
               {' '}con <span data-testid="text-matching-wines">{searchResults.wineCount.toLocaleString('it-IT')}</span> {searchResults.wineCount === 1 ? 'vino' : 'vini'}
             </p>
           )}

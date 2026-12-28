@@ -66,6 +66,7 @@ html:has(.screen-home), html:has(.screen-home) body { background: #181719; }
   font-size: 17px;
   appearance: none;
 }
+.search-input:placeholder-shown { padding-right: 12px; }
 .search-input::placeholder { color: var(--muted); opacity: 1; }
 .search-input::-webkit-search-cancel-button { display: none; }
 .clear-button {
@@ -98,6 +99,21 @@ html:has(.screen-home), html:has(.screen-home) body { background: #181719; }
   line-height: 1.25;
   letter-spacing: -.02em;
   text-wrap: balance;
+}
+
+.explore-button {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+  border: 1px solid #fff;
+  border-radius: 12px;
+  background: transparent;
+  color: #fff;
+  font-weight: 700;
 }
 
 @media (max-width: 999px) {
@@ -225,6 +241,7 @@ html:has(.screen-list), html:has(.screen-list) body { overscroll-behavior-y: non
   .screen-home .header-nav { grid-area: 1 / 2; justify-self: end; }
   .home-title, .screen-home .search-form { width: min(720px, 100%); max-width: none; grid-column: 1 / -1; margin-inline: auto; }
   .home-title { margin-block: clamp(48px, 17vh, 150px) 20px; font-size: 36px; line-height: 1.2; }
+  .explore-button { width: auto; grid-column: 1 / -1; justify-self: start; margin-left: max(0px, calc((100% - 720px) / 2)); padding-inline: 20px; }
   .screen-home .search-input { height: 64px; border-radius: 14px; font-size: 19px; }
 
   .app-shell:not(.screen-home) > .page { width: min(720px, calc(100% - 48px)); flex: none; margin-block: 24px; padding: 28px 32px 32px; border-radius: 16px; background: #fff; }
