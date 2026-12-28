@@ -1,0 +1,53 @@
+.personal-page { width: min(680px, 100%); flex: 1; margin-inline: auto; }
+.personal-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 16px 0; }
+.personal-heading .page-title { margin: 0; }
+.personal-warning { margin: 12px 16px 0; padding: 10px 12px; border: 1px solid var(--burgundy); border-radius: 10px; font-size: 14px; }
+.personal-tabs { display: grid; grid-template-columns: repeat(3, auto); margin: 14px 16px 0; border-bottom: 1px solid var(--line); }
+.personal-tabs button { min-height: 48px; padding: 0 2px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: #5B5B56; font-size: 15px; font-weight: 700; }
+.personal-tabs button span { font-weight: 400; }
+.personal-tabs button[aria-pressed='true'] { border-bottom-color: var(--burgundy); color: var(--burgundy); }
+.app-shell .personal-tabs button:focus-visible { outline-offset: -3px; }
+.personal-progress { padding: 16px 16px 4px; font-size: 15px; }
+.personal-progress-bar { display: block; overflow: hidden; height: 8px; margin-top: 8px; border-radius: 4px; background: var(--row-line); }
+.personal-progress-bar span { display: block; height: 100%; background: var(--burgundy); }
+.personal-list .stand-row { gap: 8px; padding-right: 12px; }
+.stand-row-copy .stand-row-detail { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.check-button { display: grid; width: 46px; height: 46px; place-items: center; padding: 0; border: 2px solid var(--burgundy); border-radius: 50%; background: transparent; color: transparent; }
+.check-button[aria-pressed='true'] { background: var(--burgundy); color: #fff; }
+.personal-share { padding: 18px 16px 0; }
+.personal-empty { padding: 28px 16px 8px; }
+.personal-empty h2 { margin: 0; font-size: 20px; font-weight: 700; }
+.personal-empty p { margin: 6px 0 16px; color: var(--muted); }
+.personal-empty .solid-button { width: auto; padding-inline: 20px; }
+.personal-note { margin: 0; padding: 16px 16px 24px; color: var(--muted); font-size: 14px; }
+.personal-note a { display: inline-block; padding-block: 4px; color: var(--burgundy); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---- Avviso con "Annulla" ---- */
+.undo-toast {
+  position: fixed;
+  z-index: 40;
+  right: 12px;
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 12px);
+  left: 12px;
+  display: flex;
+  max-width: 480px;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-inline: auto;
+  padding: 4px 6px 4px 16px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 15px;
+}
+.undo-toast > span { overflow-wrap: anywhere; }
+.undo-toast button { min-height: 44px; flex: none; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--lime); font-weight: 700; }
+.app-shell .undo-toast button:focus-visible { outline-color: var(--lime); outline-offset: -3px; }
+
+@media (min-width: 1000px) {
+  .stand-layout.is-personal { width: min(1120px, 100%); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stand-layout .personal-page { border-radius: 16px; background: #fff; }
+  .undo-toast { bottom: 24px; }
+}

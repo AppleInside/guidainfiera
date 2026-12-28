@@ -24,27 +24,30 @@ function callback(node, name, bindings) {
   return new Function(...Object.keys(bindings), `return (${expression.getText(source)});`)(...Object.values(bindings));
 }
 
-test('favorite magnifier searches the selected name without removing the favorite', () => {
-  const button = elements.find((node) =>
-    attribute(node, 'data-testid')?.getText(source).includes('button-search-favorite-'));
-  assert.ok(button);
-  assert.ok(attribute(button, 'aria-label'));
-  const searches = [];
-  const producer = { name: 'Tenuta l’Apparita' };
-  callback(button, 'onClick', { producer, onSearchProducer: (name) => searches.push(name) })();
-  assert.deepEqual(searches, [producer.name]);
+test('a favorite opens its own stand directly, without removing it', () => {
+  const row = elements.find((node) => attribute(node, 'data-testid')?.getText(source).includes('button-open-personal-stand'));
+  assert.ok(row);
+  const opened = [];
+  callback(row, 'onClick', { onOpen: () => opened.push('open') });
+  const item = elements.find((node) => attribute(node, 'onCheck')?.getText(source).includes('onToggleVisited'));
+  callback(item, 'onOpen', { key: 'tenuta', list: 'favorites', onOpenStand: (...args) => opened.push(args) })();
+  assert.deepEqual(opened, [['tenuta', 'favorites']]);
 });
 
-test('favorite search hands the query to the results', () => {
-  const list = elements.find((node) => attribute(node, 'onSearchProducer'));
-  const calls = [];
-  callback(list, 'onSearchProducer', {
-    updateSearch: (value) => calls.push(['search', value]),
-    open: (value) => calls.push(['route', value]),
-    listUrl: '/?vista=elenco',
-    sendJourneyEvent: () => {},
-    analyticsEntityId: value => value,
-    producerKey: value => value.name,
-  })('A Mì Manera');
-  assert.deepEqual(calls, [['search', { query: 'A Mì Manera' }], ['route', '/?vista=elenco']]);
+test('reopening from the favorites is counted, from the other lists is not', () => {
+  const list = elements.find((node) => attribute(node, 'onOpenStand'));
+  const run = (from, selectedStand) => {
+    const calls = [];
+    callback(list, 'onOpenStand', {
+      selectedStand, standScreen: false,
+      sendJourneyEvent: (event) => calls.push(event),
+      open: (url) => calls.push(url),
+      standUrl: (area, id) => `${area}:${id}`,
+      analyticsEntityId: (value) => value,
+    })('tenuta', from);
+    return calls;
+  };
+  assert.deepEqual(run('favorites'), [{ kind: 'favorite_reopen', entityId: 'tenuta' }, 'personal:tenuta']);
+  assert.deepEqual(run('visited'), ['personal:tenuta']);
+  assert.deepEqual(run('favorites', { key: 'tenuta' }), []);
 });

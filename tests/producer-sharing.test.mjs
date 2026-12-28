@@ -55,13 +55,14 @@ test('each share contains only the supplied list, including a single producer', 
   assert.ok(!text.includes('Tenuta l’Apparita'));
 });
 
-test('both producer lists expose their own share action and empty lists cannot be shared', () => {
-  const app = readFileSync(new URL('../src/components/personal-list.tsx', import.meta.url), 'utf8');
-  assert.ok(app.includes('action={<ProducerWhatsAppShare records={visitedProducers} list="visited" />}'));
-  assert.ok(app.includes('action={<ProducerWhatsAppShare records={favoriteProducers} list="favorites" />}'));
-  const component = readFileSync(new URL('../src/components/producer-whatsapp-share.tsx', import.meta.url), 'utf8');
-  assert.ok(component.includes('if (records.length === 0) {'));
-  assert.match(component, /<button[\s\S]*?disabled[\s\S]*?<\/button>/);
-  assert.ok(!app.includes('count > 0 && action &&'));
-  assert.match(app, /tastedRecords\.length === 0 \? \([\s\S]*?<button[\s\S]*?disabled[\s\S]*?button-share-tasted-wines/);
+test('each open list has its own share action, and an empty list cannot be shared', () => {
+  const list = readFileSync(new URL('../src/components/personal-list.tsx', import.meta.url), 'utf8');
+  assert.ok(list.includes("createProducersWhatsAppUrl(visited, 'visited'), channel: 'visited_whatsapp'"));
+  assert.ok(list.includes("createProducersWhatsAppUrl(favorites, 'favorites'), channel: 'favorites_whatsapp'"));
+  assert.ok(list.includes("personal.tastedRatings), channel: 'tasted_whatsapp'"));
+  assert.match(list, /onClick=\{\(\) => trackShare\(share\[list\]\.channel\)\}/);
+  // The empty state replaces the whole list, share link included.
+  const [empty, filled] = list.split('{count === 0 ? (')[1].split(') : (');
+  assert.doesNotMatch(empty, /wa\.me|share\[list\]/);
+  assert.equal(filled.match(/href=\{share\[list\]\.href\(\)\}/g).length, 1);
 });

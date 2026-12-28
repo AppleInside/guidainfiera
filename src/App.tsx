@@ -19,6 +19,7 @@ import { DesktopFilters, OrderSwitch, PhoneFilters } from '@/components/stand-fi
 import { StandDetail } from '@/components/stand-detail';
 import { NoResults, StandResults } from '@/components/stand-results';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { UndoToast } from '@/components/undo-toast';
 import { useAnalyticsConsent } from '@/hooks/use-analytics-consent';
 import { useAppRoute } from '@/hooks/use-app-route';
 import { useIsDesktop } from '@/hooks/use-is-desktop';
@@ -28,16 +29,16 @@ import { useSearchQueryAnalytics } from '@/hooks/use-search-query-analytics';
 import { useSearchViewport } from '@/hooks/use-search-viewport';
 import { homeUrl, listUrl, mapUrl, moreUrl, personalUrl, standUrl } from '@/lib/app-route';
 import { useUser } from '@/lib/auth';
-import { describePersonalLists, findStand, producerDirectory, standIndex, wines } from '@/lib/catalog';
+import { describePersonalLists, findStand, findWine, producerDirectory, standIndex } from '@/lib/catalog';
 import {
   analyticsEntityId, producerKey, stableId, wineKey, type Producer, type WineRecord,
 } from '@/lib/catalog-model';
 import { hasSeenIntroGuide, markIntroGuideSeen } from '@/lib/intro-preference';
 import { sendJourneyEvent, setJourneySearchContext } from '@/lib/journey-tracking';
-import { rateProducer, rateWine, toggleItem, type PersonalGroup } from '@/lib/personal-actions';
+import { describeRemoval, rateProducer, rateWine, restoreItem, toggleItem, type PersonalGroup, type Removal } from '@/lib/personal-actions';
 import { loadPersonalStore } from '@/lib/personal-store';
 import { useIsInstalled } from '@/lib/pwa-install';
-import { Link, Redirect, useLocation } from '@/lib/router';
+import { Redirect, useLocation } from '@/lib/router';
 import { emptySearch, loadStandOrder, saveStandOrder, searchSession, type SearchState } from '@/lib/search-session';
 import {
   countLabel, emptyFilters, filterStands, hasFilters, orderStands, searchStands,
@@ -58,6 +59,12 @@ const ratingAction = (rating: number): RatingAction => {
 
 const pageSize = 40;
 
+type PersonalMetric = 'producer_visited' | 'producer_favorite' | 'wine_tasted';
+type RemovalNotice = { id: number; text: string; removal: Removal; metric: PersonalMetric; label: string };
+const removedFrom: Record<PersonalGroup, string> = {
+  favorites: 'tolto dai preferiti', visited: 'tolto dai visitati', tasted: 'tolto dagli assaggiati',
+};
+
 function Home() {
   const { isSignedIn } = useUser();
   const [location, setLocation] = useLocation();
@@ -68,6 +75,7 @@ function Home() {
   const selectedStand = standScreen ? findStand(standId) : undefined;
   // On desktop the list stays next to the open stand, and the map is already among the filters.
   const listScreen = onSearchArea && (screen === 'list' || (desktop && (screen === 'map' || screen === 'stand')));
+  const personalListVisible = area === 'personal' && (screen === 'personal' || desktop);
   const registrationComplete = location === '/registrazione-completata';
   const [search, setSearch] = useState<SearchState>(searchSession.state);
   const { query, filters, limit } = search;
@@ -134,7 +142,7 @@ function Home() {
   }, []);
 
   // Each screen starts from the top; the lists come back where they were left.
-  const scrollKey = listScreen ? 'list' : area === 'personal' && screen === 'personal' ? 'personal' : `${area}:${screen}:${standId ?? ''}`;
+  const scrollKey = listScreen ? 'list' : personalListVisible ? 'personal' : `${area}:${screen}:${standId ?? ''}`;
   useEffect(() => {
     const previous = window.history.scrollRestoration;
     window.history.scrollRestoration = 'manual';
@@ -150,15 +158,20 @@ function Home() {
 
   const updatePersonal = personalSync.update;
 
+  const [removalNotice, setRemovalNotice] = useState<RemovalNotice | null>(null);
   const togglePersonalValue = (
     group: PersonalGroup,
     value: string,
-    metric: 'producer_visited' | 'producer_favorite' | 'wine_tasted',
+    metric: PersonalMetric,
     label: string,
     resultPosition?: number,
   ) => {
     if (onSearchArea) recordTextSearch('result_action');
-    const action = personalStoreRef.current.state[group].includes(value) ? 'removed' : 'added';
+    const saved = personalStoreRef.current.state;
+    const action = saved[group].includes(value) ? 'removed' : 'added';
+    setRemovalNotice((current) => action === 'added' ? null : {
+      id: (current?.id ?? 0) + 1, text: `${label} ${removedFrom[group]}`, removal: describeRemoval(saved, group, value), metric, label,
+    });
     updatePersonal((current) => toggleItem(current, group, value));
     analytics.track({
       metric,
@@ -167,6 +180,17 @@ function Home() {
       action,
       resultPosition,
     }, analyticsEntityId(value));
+  };
+
+  const undoRemoval = () => {
+    if (!removalNotice) return;
+    const { removal, metric, label } = removalNotice;
+    setRemovalNotice(null);
+    updatePersonal((current) => restoreItem(current, removal));
+    // The item is back in the list; its rating had already been counted.
+    analytics.track({
+      metric, dimensionKey: stableId(removal.key), label: label.slice(0, 120), action: 'added',
+    }, analyticsEntityId(removal.key));
   };
 
   const saveWineRating = (wine: WineRecord, rating: number) => {
@@ -330,7 +354,7 @@ function Home() {
       <SearchHeader
         headerRef={searchViewportRef}
         inputRef={searchInputRef}
-        screen={screen}
+        screen={personalListVisible ? 'personal' : screen}
         desktop={desktop}
         query={query}
         placeholder={filters.region ? `Cerca in ${filters.region}` : 'Vino, vignaiolo o regione'}
@@ -391,26 +415,31 @@ function Home() {
         </div>
       )}
 
-      {area === 'personal' && standScreen && <div className="stand-layout"><div className="stand-column">{renderStand()}</div></div>}
-      {area === 'personal' && !standScreen && (
-        <main className="page personal-page" data-testid="page-personal-list">
-          {!isSignedIn
-            ? <Link className="personal-login-button" href="/sign-in?return=la-mia-fiera" data-testid="link-personal-sign-in">Accedi</Link>
-            : !desktop && <PersonalAccountMenu />}
-          <PersonalList
-            personal={personal}
-            storageStatus={personalStore.status}
-            onRemoveVisited={(key) => togglePersonalValue('visited', key, 'producer_visited', producerDirectory.get(key)?.name ?? key)}
-            onRemoveFavorite={(key) => togglePersonalValue('favorites', key, 'producer_favorite', producerDirectory.get(key)?.name ?? key)}
-            onSearchProducer={(producerName) => {
-              sendJourneyEvent({ kind: 'favorite_reopen', entityId: analyticsEntityId(producerKey({ name: producerName })) });
-              updateSearch({ query: producerName });
-              open(listUrl);
-            }}
-            onRemoveTasted={(key) => togglePersonalValue('tasted', key, 'wine_tasted', wines.find((wine) => wineKey(wine) === key)?.name ?? key)}
-            pageTitle
-          />
-        </main>
+      {area === 'personal' && (
+        <div className="stand-layout is-personal">
+          {personalListVisible && (
+            <main className="personal-page" data-testid="page-personal-list">
+              <PersonalList
+                personal={personal}
+                storageStatus={personalStore.status}
+                isSignedIn={Boolean(isSignedIn)}
+                accountMenu={isSignedIn && !desktop ? <PersonalAccountMenu /> : undefined}
+                selectedKey={selectedStand?.key ?? null}
+                onToggleVisited={(key) => togglePersonalValue('visited', key, 'producer_visited', producerDirectory.get(key)?.name ?? key)}
+                onRemoveTasted={(key) => togglePersonalValue('tasted', key, 'wine_tasted', findWine(key)?.name ?? key)}
+                onOpenStand={(key, list) => {
+                  if (selectedStand?.key === key) return;
+                  if (list === 'favorites') void sendJourneyEvent({ kind: 'favorite_reopen', entityId: analyticsEntityId(key) });
+                  open(standUrl('personal', analyticsEntityId(key)), { replace: standScreen });
+                }}
+                onSearch={() => open(homeUrl)}
+              />
+            </main>
+          )}
+          {selectedStand
+            ? <div className="stand-column">{renderStand()}</div>
+            : desktop && <p className="stand-column stand-placeholder">Scegli un banco dalle tue liste.</p>}
+        </div>
       )}
 
       {screen === 'more' && (
@@ -432,6 +461,8 @@ function Home() {
             onRetry={personalSync.retry} onDelete={personalSync.clear} />
         </main>
       )}
+
+      <UndoToast notice={removalNotice} onUndo={undoRemoval} onClose={() => setRemovalNotice(null)} />
 
       {!desktop && <BottomNav current={currentSection} toVisit={toVisit} onSelect={selectSection} />}
 
