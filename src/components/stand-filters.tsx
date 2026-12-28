@@ -1,8 +1,8 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { RegionMap, RegionSelect } from '@/components/region-map';
+import { regionNames } from '@/components/region-map';
 import { hasFilters, emptyFilters, pavilionName, pavilions, pavilionShortName, wineTypes, type StandFilters, type StandOrder } from '@/lib/stand-list';
 
 type FilterProps = {
@@ -70,31 +70,45 @@ export function PhoneFilters({ order, onOrder, onOpenMap, ...props }: FilterProp
   );
 }
 
+type FilterGroup = keyof StandFilters;
+
+/** Three compact sections: closed they show the current choice, and only one is open at a time. */
 export function DesktopFilters(props: FilterProps) {
   const { filters, onChange } = props;
+  const [openGroup, setOpenGroup] = useState<FilterGroup | null>(null);
+  const groups: { group: FilterGroup; title: string; all: string; options: { value: string; label: string; count?: number }[] }[] = [
+    { group: 'pavilion', title: 'Padiglione', all: 'Tutti', options: pavilionOptions(props).map(({ value, count }) => ({ value, label: value ? pavilionName(value) : 'Tutti', count })) },
+    { group: 'type', title: 'Tipo di vino', all: 'Tutti', options: ['', ...wineTypes].map((value) => ({ value, label: value || 'Tutti' })) },
+    { group: 'region', title: 'Regione', all: 'Tutta Italia', options: ['', ...regionNames].map((value) => ({ value, label: value || 'Tutta Italia' })) },
+  ];
   return (
     <nav className="desktop-filters" aria-label="Filtri">
-      <section>
-        <h2>Padiglione</h2>
-        {pavilionOptions(props).map(({ value, count }) => (
-          <button key={value} type="button" aria-pressed={filters.pavilion === value}
-            data-testid={`button-pavilion-${value || 'tutti'}`} onClick={() => onChange({ pavilion: value })}>
-            {value ? pavilionName(value) : 'Tutti'}<span>{count.toLocaleString('it-IT')}</span>
-          </button>
-        ))}
-      </section>
-      <section>
-        <h2>Tipo di vino</h2>
-        {['', ...wineTypes].map((type) => (
-          <button key={type} type="button" aria-pressed={filters.type === type}
-            data-testid={`button-type-${type.toLowerCase().replace(' ', '-') || 'tutti'}`} onClick={() => onChange({ type })}>{type || 'Tutti'}</button>
-        ))}
-      </section>
-      <section>
-        <h2>Regione</h2>
-        <RegionSelect region={filters.region} emptyLabel="Tutta Italia" onSelect={(region) => onChange({ region })} />
-        <RegionMap region={filters.region} onSelect={(region) => onChange({ region: region === filters.region ? '' : region })} />
-      </section>
+      {groups.map(({ group, title, all, options }) => {
+        const open = openGroup === group;
+        const current = filters[group] && options.find(({ value }) => value === filters[group])?.label;
+        return (
+          <section key={group} className="filter-section">
+            <h2>
+              <button className="filter-section-toggle" type="button" aria-expanded={open} aria-controls={`filter-${group}`}
+                data-testid={`button-filter-${group}`} onClick={() => setOpenGroup(open ? null : group)}>
+                <span>{title}<span className={`filter-section-value ${current ? 'is-active' : ''}`}>{current || all}</span></span>
+                <ChevronDown size={20} strokeWidth={2.2} aria-hidden="true" />
+              </button>
+            </h2>
+            <div className="filter-options" id={`filter-${group}`} hidden={!open}>
+              {options.map(({ value, label, count }) => (
+                <button key={value} type="button" aria-pressed={filters[group] === value} data-value={value}
+                  onClick={() => onChange({ [group]: value })}>
+                  {label}{count !== undefined && <span>{count.toLocaleString('it-IT')}</span>}
+                </button>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+      {hasFilters(filters) && (
+        <button className="text-button" type="button" data-testid="button-reset-filters" onClick={() => onChange(emptyFilters)}>Togli filtri</button>
+      )}
     </nav>
   );
 }

@@ -243,6 +243,12 @@
 .stand-note { margin: 0; padding-top: 14px; color: var(--muted); font-size: 14px; }
 
 /* ---- Desktop: filtri, elenco, scheda ---- */
+@media (min-width: 1000px) and (pointer: coarse) {
+  .desktop-filters .filter-options button { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desktop-filters .filter-section-toggle svg { transition: none; }
+}
 @media (min-width: 1000px) {
   .stand-layout {
     --column-top: calc(var(--search-dock-height, 84px) + 24px);
@@ -261,32 +267,53 @@
     overflow-y: auto;
     scrollbar-width: thin;
   }
-  .desktop-filters { display: grid; gap: 22px; }
-  .desktop-filters h2 { margin: 0 0 6px; padding: 0 10px; color: var(--burgundy); font-size: 15px; font-weight: 700; }
-  .desktop-filters button {
+  .desktop-filters { padding: 0 2px; }
+  .filter-section { border-bottom: 1px solid var(--line); }
+  .filter-section h2 { margin: 0; }
+  .filter-section-toggle {
     display: flex;
     width: 100%;
-    min-height: 44px;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 0 10px;
+    padding: 14px 8px;
     border: 0;
     border-radius: 8px;
     background: transparent;
-    color: var(--ink);
-    font-size: 15px;
-    font-weight: 600;
+    color: var(--burgundy);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
     text-align: left;
   }
-  .desktop-filters button:hover { background: var(--surface-deep); }
-  .desktop-filters button span { color: #5B5B56; font-weight: 400; }
-  .desktop-filters button[aria-pressed='true'], .desktop-filters button[aria-pressed='true'] span { background: var(--burgundy); color: #fff; }
-  .app-shell .desktop-filters :is(button, select):focus-visible { outline-offset: -3px; }
-  .app-shell .desktop-filters button[aria-pressed='true']:focus-visible { outline-color: var(--lime); }
-  .desktop-filters .plain-select { width: 100%; color: var(--ink); font-size: 15px; font-weight: 600; }
-  .desktop-filters .region-map { max-width: 240px; margin-top: 8px; }
-  .desktop-filters .region-map path { stroke: var(--warm); stroke-width: 4; }
+  .filter-section:first-child .filter-section-toggle { padding-top: 6px; }
+  .filter-section-toggle svg { flex: none; transition: transform .15s ease; }
+  .filter-section-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+  .filter-section-value { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; font-weight: 400; }
+  .filter-section-value.is-active { width: fit-content; margin-top: 5px; padding: 2px 8px; border-radius: 6px; background: var(--lime); color: var(--lime-ink); font-weight: 700; }
+  .filter-options { padding-bottom: 12px; }
+  .filter-options button {
+    display: flex;
+    width: 100%;
+    min-height: 32px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ink);
+    font-size: 14px;
+    text-align: left;
+  }
+  .filter-options button span { color: #5B5B56; font-size: 13px; }
+  .filter-options button:hover { background: var(--surface-deep); }
+  .filter-options button[aria-pressed='true'], .filter-options button[aria-pressed='true'] span { background: var(--burgundy); color: #fff; }
+  .filter-options button[aria-pressed='true'] { font-weight: 600; }
+  .desktop-filters .text-button { margin: 8px 8px 0; font-size: 15px; }
+  .app-shell .desktop-filters button:focus-visible { outline-offset: -3px; }
+  .app-shell .filter-options button[aria-pressed='true']:focus-visible { outline-color: var(--lime); }
   .results-page { width: 100%; padding: 6px 0; border-radius: 16px; background: #fff; }
   .results-page .order-switch { margin: 6px 16px 6px 0; }
   .stand-column { width: 100%; padding: 12px 4px 0; border-radius: 16px; background: var(--surface); }
