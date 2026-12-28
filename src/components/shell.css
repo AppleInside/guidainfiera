@@ -100,6 +100,17 @@ html:has(.screen-home), html:has(.screen-home) body { background: #181719; }
   letter-spacing: -.02em;
   text-wrap: balance;
 }
+/* The phrases overlap in one cell, as tall as the longest: see home-title.tsx. */
+h1.home-title { display: grid; align-items: end; }
+.home-phrase {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity .3s ease, transform .3s ease, visibility 0s .3s;
+}
+.home-phrase.is-current { visibility: visible; opacity: 1; transform: none; transition: opacity .45s ease .25s, transform .45s ease .25s, visibility 0s .25s; }
+@media (prefers-reduced-motion: reduce) { .home-phrase, .home-phrase.is-current { transition: none; } }
 
 .explore-button {
   display: flex;
