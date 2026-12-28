@@ -1,11 +1,21 @@
 import dataset from '@/data/catalogo.json';
-import { producerKey, wineKey, type Producer, type WineRecord } from '@/lib/catalog-model';
+import { analyticsEntityId, producerKey, wineKey, type Producer, type WineRecord } from '@/lib/catalog-model';
 import type { GuestPreviewGroup } from '@/components/profile-sync-panel';
 import type { PersonalState } from '@/lib/personal-store';
+import { indexStands, type IndexedStand } from '@/lib/stand-list';
 
 export const producers = dataset.producers as Producer[];
 export const wines = dataset.wines as WineRecord[];
 export const producerDirectory = new Map(producers.map((producer) => [producerKey(producer), producer]));
+
+let index: IndexedStand[] | null = null;
+export const standIndex = () => (index ??= indexStands(producers, wines));
+let standDirectory: Map<string, IndexedStand> | null = null;
+/** Stand from the identifier used in the address. */
+export const findStand = (id: string) => {
+  standDirectory ??= new Map(standIndex().map((stand) => [analyticsEntityId(stand.key), stand]));
+  return standDirectory.get(id);
+};
 
 let wineDirectory: Map<string, WineRecord> | null = null;
 export const findWine = (key: string) => {

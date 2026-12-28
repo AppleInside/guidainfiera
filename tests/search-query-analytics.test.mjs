@@ -76,7 +76,10 @@ test('admin separates intentional searches, openings and impressions and keeps r
   assert.match(panel, /Tempo attivo medio per visita/);
   const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
   assert.match(app, /normalizeWineQuery\(producer\.name\)\.includes\(normalized\)/);
-  assert.match(app, /if \(expandedProducerKey !== key\) \{\s*recordTextSearch\('result_action'\);\s*analytics\.track/);
+  assert.match(app, /const openStand = [\s\S]*?recordTextSearch\('result_action'\);[\s\S]*?analytics\.track\(\{\s*metric: 'producer_open'/);
+  // Filters, order and "Esplora" are not text searches: only the text reaches the search events.
+  assert.match(app, /textResults = useMemo\(\(\) => searchStands\(standIndex\(\), query\), \[query\]\)/);
+  assert.match(app, /useSearchQueryAnalytics\(\s*query, textResults\.length,/);
 });
 
 test('CSV treats untrusted query text as text rather than spreadsheet formulas', () => {
@@ -153,7 +156,8 @@ test('text recording is gated, has no timer, and submit retains keyboard dismiss
   // Actions in "La mia fiera" never confirm a search.
   const calls = app.match(/recordTextSearch\('result_action'\)/g).length;
   const guarded = app.match(/if \(onSearchArea\) recordTextSearch\('result_action'\)/g).length;
-  const insideResults = app.slice(app.indexOf('data-testid="results-grid"')).match(/recordTextSearch\('result_action'\)/g)?.length ?? 0;
-  assert.equal(calls, guarded + insideResults);
+  const opening = app.match(/const openStand = [\s\S]*?\n  \};/)[0].match(/recordTextSearch\('result_action'\)/g).length;
+  const insideResults = app.slice(app.indexOf('ref={exposureRoot}')).match(/recordTextSearch\('result_action'\)/g)?.length ?? 0;
+  assert.equal(calls, guarded + opening + insideResults);
   assert.match(app, /recordTextSearch\(\);[\s\S]*?searchInputRef\.current\?\.blur\(\)/);
 });

@@ -116,11 +116,12 @@ test('observer sends only foreground visible content, handles wine expansion and
 test('wiring is consent-gated, settled-query based and never emits legacy bulk inclusions', () => {
   const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(app, /analytics\.trackSearchResults\(/);
-  assert.match(app, /useResultExposures\([\s\S]*?analytics\.consent === 'accepted' && listScreen && searchResults\.hasSearch/);
+  assert.match(app, /useResultExposures\([\s\S]*?analytics\.consent === 'accepted' && \(listScreen \|\| \(onSearchArea && standScreen\)\) && hasText/);
   assert.match(app, /listScreen = onSearchArea &&/);
   assert.match(app, /ref=\{exposureRoot\}/);
+  const rows = readFileSync(new URL('../src/components/stand-results.tsx', import.meta.url), 'utf8');
+  assert.match(rows, /data-exposure-kind="producer"/);
   const card = readFileSync(new URL('../src/components/producer-card.tsx', import.meta.url), 'utf8');
-  assert.match(card, /data-exposure-kind="producer"/);
   assert.match(card, /data-exposure-kind="wine"/);
   const hook = readFileSync(new URL('../src/hooks/use-result-exposures.ts', import.meta.url), 'utf8');
   assert.match(hook, /if \(!enabled \|\| !normalized\) return/);

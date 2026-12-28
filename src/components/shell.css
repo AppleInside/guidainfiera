@@ -119,7 +119,7 @@ html:has(.screen-home), html:has(.screen-home) body { background: #181719; }
 @media (max-width: 999px) {
   /* Safari can pan the page under its keyboard: the search follows the visible area. */
   .screen-list .search-header { top: var(--search-viewport-top, 0px); padding-top: calc(var(--search-safe-top, env(safe-area-inset-top, 0px)) + 14px); }
-  .screen-list .page { margin-top: var(--search-viewport-top, 0px); }
+  .results-page { margin-top: var(--search-viewport-top, 0px); }
   /* The other screens have their own title. */
   .app-shell:not(.screen-home, .screen-list) .search-header { display: none; }
   .app-shell:not(.screen-home, .screen-list) { padding-top: env(safe-area-inset-top, 0px); }
