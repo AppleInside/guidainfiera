@@ -56,53 +56,8 @@ a { color: inherit; }
   outline-offset: 3px;
 }
 .brand { display: inline-flex; min-width: 0; flex: 1 1 auto; align-items: center; text-decoration: none; }
-.brand-name {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  margin: 0;
-  color: var(--burgundy);
-  font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -.04em;
-}
-.brand-name.has-logo { width: min(300px, 100%); }
-.brand-name.has-logo::before { display: none; }
 .brand-logo { display: block; width: 100%; height: auto; object-fit: contain; }
 .admin-brand .admin-brand-logo { width: min(240px, 48vw); }
-.search-input-wrap { position: relative; min-width: 0; }
-.topbar-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
-
-.results-area {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  width: 100%;
-  max-width: none;
-  margin: 0 auto;
-  padding: 27px 0 32px;
-}
-.feedback-footer-group { margin-top: auto; }
-.result-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-auto-rows: 1fr;
-  align-items: stretch;
-  gap: 12px;
-}
-.result-grid:not(.has-expanded-card) .producer-card {
-  display: flex;
-  height: 100%;
-  flex-direction: column;
-}
-.result-grid:not(.has-expanded-card) .card-top {
-  flex: 1 0 auto;
-  align-items: center;
-}
-.result-grid:not(.has-expanded-card) .card-action-row { margin-top: auto; }
 .personal-list {
   margin-bottom: 22px;
   padding: 20px;
@@ -461,9 +416,6 @@ a { color: inherit; }
 .feedback-star-button:hover svg,
 .feedback-star-button:focus-visible svg { fill: var(--lime); }
 /* "Nessuna stella": first in the row, muted and set apart from the stars. */
-.feedback-star-button.feedback-star-none { margin-right: 6px; color: var(--muted); }
-.feedback-star-button.feedback-star-none:hover svg,
-.feedback-star-button.feedback-star-none:focus-visible svg { fill: transparent; color: var(--burgundy); }
 .admin-back-to-top {
   position: fixed;
   z-index: 30;
@@ -502,304 +454,13 @@ a { color: inherit; }
 .feedback-dialog-primary:hover { border-color: var(--burgundy-dark); background: var(--burgundy-dark); }
 .feedback-dialog-secondary { background: var(--surface); color: var(--burgundy); }
 .feedback-dialog-secondary:hover { border-color: var(--burgundy); background: var(--warm); }
-.producer-card {
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--surface);
-  box-shadow: 0 2px 7px rgba(41, 29, 27, .025);
-  transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
-}
-.card-toggle {
-  display: flex;
-  flex: 0 0 auto;
-  min-height: 40px;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin-left: auto;
-  padding: 0 11px;
-  border: 1px solid rgba(105, 12, 25, .38);
-  border-radius: 8px;
-  background: #FFFCF8;
-  color: var(--burgundy);
-  box-shadow: 0 1px 3px rgba(105, 12, 25, .1);
-  font-size: 14px;
-  font-weight: 700;
-  transition: border-color .18s ease, background-color .18s ease;
-}
-@media (hover: hover) { .card-toggle:not([aria-expanded="true"]):hover { border-color: var(--burgundy); background: var(--warm); } }
-.card-toggle svg { width: 17px; height: 17px; transition: transform .18s ease; }
 /* Open list: solid burgundy (like active "Salva"); closed: light with outline. */
-.card-toggle { transition: border-color .18s ease, background-color .18s ease, color .18s ease; }
-.card-toggle[aria-expanded="true"] { border-color: var(--burgundy); background: var(--burgundy); color: var(--surface); }
-@media (hover: hover) { .card-toggle[aria-expanded="true"]:hover { border-color: var(--burgundy-dark); background: var(--burgundy-dark); } }
-.card-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
-.result-grid.has-expanded-card { display: flex; flex-direction: column; }
-.producer-card.is-expanded {
-  display: flex;
-  max-height: calc(100dvh - 16px);
-  flex-direction: column;
-  align-self: stretch;
-  scroll-margin-top: 8px;
-}
-.producer-card.is-expanded:hover { transform: none; }
-.producer-card.is-expanded .card-top,
-.producer-card.is-expanded .card-action-row { flex: 0 0 auto; }
-.producer-card.is-expanded .card-wines {
-  min-height: 0;
-  flex: 1 1 auto;
-  overflow-y: auto;
-  overscroll-behavior-y: auto;
-  touch-action: pan-y;
-  -webkit-overflow-scrolling: touch;
-}
 /* Lift only with a real pointer: on touch screens :hover sticks after a tap and shifts the card. */
-@media (hover: hover) {
-  .producer-card:hover {
-    transform: translateY(-2px);
-    border-color: #B5A9A3;
-    box-shadow: 0 9px 22px rgba(41, 29, 27, .07);
-  }
-}
-.card-top { display: flex; align-items: stretch; justify-content: space-between; gap: 18px; padding: 19px 20px; }
-.card-identity { min-width: 0; align-self: center; }
-.producer-name-button {
-  display: block;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.producer-card h3 {
-  margin: 0;
-  color: var(--burgundy);
-  font-family: var(--font-display);
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 1.13;
-  letter-spacing: -.03em;
-}
 .place { display: flex; align-items: center; gap: 5px; margin: 7px 0 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
 .place svg { flex: 0 0 auto; }
-.card-action-row {
-  display: flex;
-  align-items: center;
-  padding: 8px 20px;
-  border-top: 1px solid var(--line);
-  background: var(--warm);
-}
-.card-actions { display: flex; width: 100%; min-width: 0; align-items: center; gap: 5px; }
-.card-action {
-  display: inline-flex;
-  width: 132px;
-  min-height: 38px;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 0 8px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.card-action:last-child { width: 96px; }
-.card-action:hover:not(.selected-visited):not(.selected-favorite) { border-color: var(--line); background: var(--warm); color: var(--ink); }
-.card-action.selected-visited { border-color: var(--burgundy); background: var(--burgundy); color: var(--surface); }
-.card-action.selected-favorite { border-color: var(--burgundy); background: var(--burgundy); color: var(--surface); }
-.site-link {
-  display: inline-flex;
-  width: fit-content;
-  max-width: 100%;
-  align-items: center;
-  gap: 5px;
-  margin-top: 6px;
-  color: var(--burgundy);
-  font-size: 14px;
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-color: #C9B5B7;
-  text-underline-offset: 3px;
-}
-.site-link:hover { text-decoration-color: var(--burgundy); }
-.stand-badge {
-  display: flex;
-  flex: 0 0 auto;
-  flex-direction: column;
-  justify-content: center;
-  min-width: 128px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: var(--lime);
-  color: var(--burgundy);
-  text-align: center;
-}
-.stand-location { display: grid; gap: 2px; }
-.stand-badge small { display: block; font-size: 13px; font-weight: 600; line-height: 1.25; }
-.stand-label { display: block; margin-top: 5px; font-size: 11px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
-.stand-badge strong {
-  display: block;
-  margin-top: 1px;
-  font-family: var(--font-display);
-  font-size: 27px;
-  font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
-}
-.card-wines[hidden] { display: none !important; }
-.producer-rating-control {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 7px 12px;
-  padding: 11px 20px;
-  border-bottom: 1px solid #E7E3DD;
-  background: #FFFCF8;
-}
-.producer-rating-label { color: var(--muted); font-size: 12px; font-weight: 700; }
-.producer-rating-stars { display: inline-flex; align-items: center; gap: 2px; }
-.producer-rating-star {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  place-items: center;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: #B8B4AD;
-}
 /* No background on tap/hover/focus: the stars sit on plain white. Only the star itself turns gold on mouse hover. */
-.producer-rating-star { -webkit-tap-highlight-color: transparent; }
-.producer-rating-star:active, .producer-rating-star:focus { background: transparent; }
-@media (hover: hover) { .producer-rating-star:hover { color: #D39A00; } }
-.producer-rating-star:focus-visible { outline: 2px solid var(--burgundy); outline-offset: 1px; }
-.producer-rating-star.active { color: #D39A00; }
-.producer-rating-star.active svg { fill: currentColor; }
-.wine-list { padding: 0 20px 17px; }
-.wine-item {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 9px 0;
-  border-top: 1px solid #E7E3DD;
-}
-.wine-item.is-search-match {
-  margin-inline: -8px;
-  padding: 10px 8px;
-  border: 1px solid rgba(105, 12, 25, .16);
-  border-left: 4px solid var(--lime);
-  border-radius: 9px;
-  background: #F3F5D9;
-}
-.wine-copy { min-width: 0; display: grid; gap: 3px; }
-.wine-name { min-width: 0; color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.35; }
-.wine-info { flex: 0 0 auto; color: var(--muted); font-size: 13px; text-align: right; }
-.wine-tasted-button {
-  display: inline-flex;
-  flex: 0 0 auto;
-  min-height: 36px;
-  align-items: center;
-  gap: 4px;
-  padding: 0 7px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 700;
-}
 /* Not tasted yet: white with outline (also inside green-tinted cards). Tasted: lime with burgundy text, like the stand badge. */
-.wine-tasted-button { transition: background-color .18s ease, border-color .18s ease, color .18s ease; }
-@media (hover: hover) {
-  .wine-tasted-button:not(.selected):hover { border-color: rgba(105, 12, 25, .45); color: var(--burgundy); background: #F6F2E9; }
-}
-.wine-tasted-button.selected {
-  border-color: var(--lime);
-  background: var(--lime);
-  color: var(--burgundy);
-}
-@media (hover: hover) {
-  .wine-tasted-button.selected:hover { border-color: #AEBD12; background: #AEBD12; }
-}
-@keyframes tasted-pop { 0% { transform: scale(.94); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
-.wine-more { margin: 0; padding: 0 20px 18px; color: var(--muted); font-size: 14px; }
-.wine-availability-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin: 0 20px 16px;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #F4F0E7;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.5;
-}
-.wine-availability-note svg { flex: 0 0 auto; margin-top: 2px; color: var(--burgundy); }
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 46px 20px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--surface);
-  text-align: center;
-}
-.empty-symbol { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 10px; background: var(--lime); color: var(--burgundy); }
-.empty-state h3 { margin: 15px 0 0; color: var(--burgundy); font-family: var(--font-display); font-size: 22px; font-weight: 600; }
-.empty-state p { max-width: 390px; margin: 6px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
-
-@media (min-width: 1050px) {
-  .result-grid:not(.has-expanded-card) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* A single result does not sit in the left column: it spans the row, as wide as the search bar. */
-  .result-grid:not(.has-expanded-card) > .producer-card:only-child { grid-column: 1 / -1; justify-self: center; width: min(100%, 930px); }
-  .card-top { gap: 10px; }
-  .stand-badge { min-width: 122px; padding-inline: 9px; }
-}
 @media (max-width: 680px) {
-  .brand-name { font-size: 20px; }
-  .topbar-actions { gap: 6px; }
-  .results-area { padding: 20px 0 300px; }
-  .feedback-footer-group {
-    position: fixed;
-    z-index: 20;
-    left: 50%;
-    bottom: 0;
-    display: flex;
-    width: calc(100% - 32px);
-    max-width: 930px;
-    flex-direction: column;
-    gap: 8px;
-    margin: 0;
-    padding: 8px 0 max(16px, calc(env(safe-area-inset-bottom) + 8px));
-    transform: translateX(-50%);
-  }
-  .feedback-footer-group.feedback-footer-closed {
-    position: static;
-    left: auto;
-    bottom: auto;
-    width: auto;
-    max-width: none;
-    margin: auto 0 0;
-    padding: 0;
-    transform: none;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-  }
   .personal-list { padding: 15px; }
   .personal-list-heading { display: grid; gap: 11px; }
   .storage-note { max-width: none; text-align: left; }
@@ -810,30 +471,6 @@ a { color: inherit; }
   .feedback-dialog-content { width: min(92vw, 460px); padding: 24px 20px; }
   .feedback-star-picker { gap: 5px; }
   .feedback-star-button { width: 44px; height: 44px; }
-  .result-grid { grid-auto-rows: auto; }
-  .card-top { gap: 10px; padding: 12px 16px; }
-  .card-action-row { padding: 8px 16px; }
-  .card-actions { flex-wrap: nowrap; gap: 4px; }
-  .card-action { width: 94px; flex: 0 1 auto; min-width: 0; padding-inline: 6px; font-size: 11px; }
-  .card-action:last-child { width: 76px; }
-  .card-actions .card-toggle { min-height: 38px; gap: 4px; padding-inline: 6px; font-size: 12px; }
-  .card-actions .card-toggle svg { width: 16px; height: 16px; }
-  .producer-card h3 { font-size: 22px; }
-  .stand-badge { min-width: 116px; padding: 8px; }
-  .stand-badge strong { font-size: 24px; }
-  .wine-list { padding: 0 16px 15px; }
-  .wine-item { align-items: center; gap: 8px; }
-  .wine-copy { flex: 1 1 auto; }
-  .wine-info { max-width: 100%; line-height: 1.35; text-align: left; }
-  .wine-tasted-button { padding-inline: 8px; }
-  .wine-availability-note { margin-inline: 16px; padding-inline: 11px; }
-}
-@media (max-width: 680px) and (max-height: 480px) {
-  .feedback-footer-group:not(.feedback-footer-closed) {
-    max-height: calc(100dvh - 8px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
 }
 @media (max-width: 360px) {
   .personal-columns { grid-template-columns: 1fr; }
@@ -1203,23 +840,6 @@ a { color: inherit; }
   .admin-rating-bar-row { grid-template-columns: 62px minmax(55px, 1fr) 38px; gap: 7px; }
   .admin-gate { margin: 42px auto; padding: 27px 18px; }
 }
-.brand-name {
-  color: var(--surface);
-  font-size: 30px;
-  font-weight: 700;
-  letter-spacing: -.035em;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, .55), 0 4px 22px rgba(0, 0, 0, .7);
-}
-.brand-name::before {
-  content: '';
-  display: block;
-  width: 34px;
-  height: 4px;
-  margin-bottom: 7px;
-  border-radius: 2px;
-  background: var(--lime);
-}
-.menu-wrap { position: relative; display: none; flex: 0 0 auto; }
 .menu-item {
   position: relative;
   display: flex;
@@ -1251,73 +871,25 @@ a { color: inherit; }
 .menu-item:hover, .menu-item:focus-visible { background: var(--warm); }
 .menu-item:focus-visible { outline: 3px solid var(--lime); outline-offset: -3px; }
 
-@media (max-width: 680px) {
-  .topbar-actions { display: none; }
-  .menu-wrap { display: block; }
-  .brand-name { font-size: 27px; }
-  /* feedback stays in flow while searching, never over input/results/keyboard */
-}
-@media (min-width: 681px) {
-  .menu-wrap { display: none; }
-}
-
-@media (max-width: 680px) {
-  .brand-name { font-weight: 700; }
-}
-
 /* Highlighted wines (search matches) are boxed: keep them apart from each other and from the top of the list. */
-.wine-item.is-search-match { margin-block: 8px; }
-.wine-item.is-search-match:first-child { margin-top: 12px; }
-.wine-item.is-search-match + .wine-item:not(.is-search-match) { border-top-color: transparent; }
 
 /* ---- Wine list: open / tasted / producer stars ---- */
 /* Opening: the list fades in and the wines follow one after the other (first 9 staggered). */
-@keyframes wines-open { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
-@keyframes wine-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.producer-card.is-expanded .card-wines { animation: wines-open .2s cubic-bezier(.22, 1, .36, 1) backwards; }
-.producer-card.is-expanded .wine-item {
-  animation: wine-in .22s cubic-bezier(.22, 1, .36, 1) backwards;
-  animation-delay: calc(30ms + var(--i, 0) * 18ms);
-}
 /* Just marked as tasted: the button bounces and the check pops in. */
 /* Visitato / Salva: short pop on the button, the icon bounces when switching on. */
-.card-action.just-toggled-a { animation: action-pop-a .34s cubic-bezier(.22, 1, .36, 1); }
-.card-action.just-toggled-b { animation: action-pop-b .34s cubic-bezier(.22, 1, .36, 1); }
-.card-action:is(.selected-visited, .selected-favorite):is(.just-toggled-a, .just-toggled-b) svg {
-  animation: action-icon .46s cubic-bezier(.34, 1.56, .64, 1);
-}
-@keyframes action-pop-a { 0% { transform: scale(.92); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
-@keyframes action-pop-b { 0% { transform: scale(.92); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
-@keyframes action-icon { 0% { transform: scale(.3); } 55% { transform: scale(1.35); } 100% { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) {
-  .card-action.just-toggled-a, .card-action.just-toggled-b, .card-action svg { animation: none !important; }
-}
-.wine-tasted-button.just-tasted { animation: tasted-pop .34s cubic-bezier(.22, 1, .36, 1); }
-.wine-tasted-button.just-tasted svg { animation: tasted-check .42s cubic-bezier(.34, 1.56, .64, 1) backwards; animation-delay: .05s; }
-@keyframes tasted-check { from { opacity: 0; transform: scale(0) rotate(-45deg); } to { opacity: 1; transform: none; } }
 /* Rating stars (producer + "Quanto ti è piaciuto?"): the stars fill one after the other (grey -> gold)
    and the last one shines. Lowering the producer rating empties the removed stars one by one (top first).
    Two identical animation sets (a/b) so every new rating restarts the sequence. */
-.producer-rating-star { position: relative; }
 @keyframes star-fill-a { 0% { color: #B8B4AD; fill: transparent; transform: scale(.8); } 55% { color: #D39A00; fill: #D39A00; transform: scale(1.3); } 100% { color: #D39A00; fill: #D39A00; transform: scale(1); } }
-@keyframes star-fill-b { 0% { color: #B8B4AD; fill: transparent; transform: scale(.8); } 55% { color: #D39A00; fill: #D39A00; transform: scale(1.3); } 100% { color: #D39A00; fill: #D39A00; transform: scale(1); } }
-@keyframes star-unfill-a { 0% { color: #D39A00; fill: #D39A00; transform: scale(1); } 45% { color: #D39A00; fill: #D39A00; transform: scale(.7); } 100% { color: #B8B4AD; fill: transparent; transform: scale(1); } }
-@keyframes star-unfill-b { 0% { color: #D39A00; fill: #D39A00; transform: scale(1); } 45% { color: #D39A00; fill: #D39A00; transform: scale(.7); } 100% { color: #B8B4AD; fill: transparent; transform: scale(1); } }
 @keyframes star-shine-a { 0%, 100% { filter: none; } 40% { filter: drop-shadow(0 0 6px rgba(255, 196, 0, .95)) brightness(1.15); } }
-@keyframes star-shine-b { 0%, 100% { filter: none; } 40% { filter: drop-shadow(0 0 6px rgba(255, 196, 0, .95)) brightness(1.15); } }
 @keyframes star-burst { from { opacity: .7; transform: scale(.4); } to { opacity: 0; transform: scale(1.7); } }
 /* Adding (and the dialog): fill in sequence, 50ms apart. */
-.producer-rating-stars.rated-a .producer-rating-star.active svg, .feedback-star-picker.rated-a .feedback-star-button.active svg { animation: star-fill-a .26s cubic-bezier(.34, 1.56, .64, 1) backwards; animation-delay: calc(var(--i, 0) * 50ms); }
-.producer-rating-stars.rated-b .producer-rating-star.active svg, .feedback-star-picker.rated-b .feedback-star-button.active svg { animation: star-fill-b .26s cubic-bezier(.34, 1.56, .64, 1) backwards; animation-delay: calc(var(--i, 0) * 50ms); }
-.producer-rating-stars.rated-a .producer-rating-star.is-last svg, .feedback-star-picker.rated-a .feedback-star-button.is-last svg {
+.feedback-star-picker.rated-a .feedback-star-button.active svg { animation: star-fill-a .26s cubic-bezier(.34, 1.56, .64, 1) backwards; animation-delay: calc(var(--i, 0) * 50ms); }
+.feedback-star-picker.rated-a .feedback-star-button.is-last svg {
   animation: star-fill-a .26s cubic-bezier(.34, 1.56, .64, 1) backwards, star-shine-a .55s ease-out;
   animation-delay: calc(var(--i, 0) * 50ms), calc(var(--i, 0) * 50ms + 120ms);
 }
-.producer-rating-stars.rated-b .producer-rating-star.is-last svg, .feedback-star-picker.rated-b .feedback-star-button.is-last svg {
-  animation: star-fill-b .26s cubic-bezier(.34, 1.56, .64, 1) backwards, star-shine-b .55s ease-out;
-  animation-delay: calc(var(--i, 0) * 50ms), calc(var(--i, 0) * 50ms + 120ms);
-}
-.producer-rating-stars.rated-a .producer-rating-star.is-last::after, .feedback-star-picker.rated-a .feedback-star-button.is-last::after, .producer-rating-stars.rated-b .producer-rating-star.is-last::after, .feedback-star-picker.rated-b .feedback-star-button.is-last::after {
+.feedback-star-picker.rated-a .feedback-star-button.is-last::after {
   content: '';
   position: absolute;
   inset: 2px;
@@ -1329,18 +901,6 @@ a { color: inherit; }
   animation-delay: calc(var(--i, 0) * 50ms + 120ms);
 }
 /* Lowering: kept stars stay still, removed stars empty top-first, then the new last one shines. */
-.producer-rating-stars.lowered .producer-rating-star.active:not(.is-last) svg { animation: none; }
-.producer-rating-stars.rated-a.lowered .producer-rating-star.leaving svg { animation: star-unfill-a .24s ease-out backwards; animation-delay: calc(var(--j, 0) * 50ms); }
-.producer-rating-stars.rated-b.lowered .producer-rating-star.leaving svg { animation: star-unfill-b .24s ease-out backwards; animation-delay: calc(var(--j, 0) * 50ms); }
-.producer-rating-stars.rated-a.lowered .producer-rating-star.is-last svg { animation: star-shine-a .55s ease-out; animation-delay: calc(var(--leave, 0) * 50ms + 60ms); }
-.producer-rating-stars.rated-b.lowered .producer-rating-star.is-last svg { animation: star-shine-b .55s ease-out; animation-delay: calc(var(--leave, 0) * 50ms + 60ms); }
-.producer-rating-stars.lowered .producer-rating-star.is-last::after { animation-delay: calc(var(--leave, 0) * 50ms + 60ms); }
-.producer-rating-star svg { transition: fill .2s ease, color .2s ease; }
-@media (prefers-reduced-motion: reduce) {
-  .producer-card.is-expanded .card-wines, .producer-card.is-expanded .wine-item,
-  .wine-tasted-button.just-tasted, .wine-tasted-button.just-tasted svg,
-  .producer-rating-stars .producer-rating-star svg, .producer-rating-stars .producer-rating-star::after { animation: none !important; }
-}
 
 /* "Quanto ti è piaciuto?": picked stars stay gold while they animate, before the dialog closes. */
 .feedback-star-button { position: relative; -webkit-tap-highlight-color: transparent; }
@@ -1349,9 +909,6 @@ a { color: inherit; }
 .feedback-star-picker.rated-a .feedback-star-button { pointer-events: none; }
 .feedback-star-picker.rated-a .feedback-star-button:hover,
 .feedback-star-picker.rated-a .feedback-star-button:focus-visible { transform: none; border-color: transparent; background: transparent; }
-
-@media (max-width: 680px) {
-}
 
 /* Loading skeletons (refresh / first visit): same layout as the real views, softly pulsing. */
 .skel {

@@ -1,7 +1,7 @@
 'use client';
 
-import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Ban, Check, ChevronLeft, Star } from 'lucide-react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Check } from 'lucide-react';
 import { AnalyticsConsentBanner } from '@/components/analytics-consent';
 import { AppSkeleton } from '@/components/app-skeleton';
 import { BottomNav, type NavSection } from '@/components/bottom-nav';
@@ -11,12 +11,12 @@ import { IntroGuide } from '@/components/intro-guide';
 import { MorePage } from '@/components/more-page';
 import { PersonalAccountMenu } from '@/components/personal-account-menu';
 import { PersonalList } from '@/components/personal-list';
-import { ProducerCard } from '@/components/producer-card';
 import { ProfileSyncPanel } from '@/components/profile-sync-panel';
 import { PwaInstallPrompt } from '@/components/pwa-install-prompt';
 import { RegionPage } from '@/components/region-page';
 import { SearchHeader } from '@/components/search-header';
 import { DesktopFilters, OrderSwitch, PhoneFilters } from '@/components/stand-filters';
+import { StandDetail } from '@/components/stand-detail';
 import { NoResults, StandResults } from '@/components/stand-results';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useAnalyticsConsent } from '@/hooks/use-analytics-consent';
@@ -34,6 +34,7 @@ import {
 } from '@/lib/catalog-model';
 import { hasSeenIntroGuide, markIntroGuideSeen } from '@/lib/intro-preference';
 import { sendJourneyEvent, setJourneySearchContext } from '@/lib/journey-tracking';
+import { rateProducer, rateWine, toggleItem, type PersonalGroup } from '@/lib/personal-actions';
 import { loadPersonalStore } from '@/lib/personal-store';
 import { useIsInstalled } from '@/lib/pwa-install';
 import { Link, Redirect, useLocation } from '@/lib/router';
@@ -86,15 +87,6 @@ function Home() {
   const [introOpen, setIntroOpen] = useState(() => !registrationComplete && !hasSeenIntroGuide());
   const [installOpen, setInstallOpen] = useState(false);
   const installed = useIsInstalled();
-  const [wineRatingTarget, setWineRatingTarget] = useState<WineRecord | null>(null);
-  // Stars picked in the "Quanto ti è piaciuto?" dialog: shown filling in sequence before saving.
-  const [wineRatingPick, setWineRatingPick] = useState<number | null>(null);
-  const wineRatingTimer = useRef<number | null>(null);
-  const cancelWineRatingPick = () => {
-    if (wineRatingTimer.current !== null) window.clearTimeout(wineRatingTimer.current);
-    wineRatingTimer.current = null;
-    setWineRatingPick(null);
-  };
   const [surveyOpen, setSurveyOpen] = useState(false);
   const analytics = useAnalyticsConsent();
   // "Preferenze statistiche" shows the panel on any screen; otherwise it waits on the home.
@@ -159,31 +151,15 @@ function Home() {
   const updatePersonal = personalSync.update;
 
   const togglePersonalValue = (
-    group: 'visited' | 'favorites' | 'tasted',
+    group: PersonalGroup,
     value: string,
     metric: 'producer_visited' | 'producer_favorite' | 'wine_tasted',
     label: string,
     resultPosition?: number,
   ) => {
     if (onSearchArea) recordTextSearch('result_action');
-    const currentValues = personalStoreRef.current.state[group];
-    const action = currentValues.includes(value) ? 'removed' : 'added';
-    updatePersonal((current) => {
-      const values = current[group];
-      if (group === 'tasted' && values.includes(value)) {
-        const tastedRatings = { ...current.tastedRatings };
-        delete tastedRatings[value];
-        return {
-          ...current,
-          tasted: values.filter((item) => item !== value),
-          tastedRatings,
-        };
-      }
-      return {
-        ...current,
-        [group]: values.includes(value) ? values.filter((item) => item !== value) : [...values, value],
-      };
-    });
+    const action = personalStoreRef.current.state[group].includes(value) ? 'removed' : 'added';
+    updatePersonal((current) => toggleItem(current, group, value));
     analytics.track({
       metric,
       dimensionKey: stableId(value),
@@ -193,40 +169,10 @@ function Home() {
     }, analyticsEntityId(value));
   };
 
-  const handleToggleTasted = (wine: WineRecord) => {
+  const saveWineRating = (wine: WineRecord, rating: number) => {
     if (onSearchArea) recordTextSearch('result_action');
     const key = wineKey(wine);
-    if (personalStoreRef.current.state.tasted.includes(key)) {
-      togglePersonalValue('tasted', key, 'wine_tasted', wine.name);
-      return;
-    }
-    setWineRatingTarget(wine);
-  };
-
-  const saveWineRating = (rating: number) => {
-    const wine = wineRatingTarget;
-    if (!wine) return;
-    const key = wineKey(wine);
-    const alreadyTasted = personalStoreRef.current.state.tasted.includes(key);
-    // rating 0 = "nessuna stella": the wine is marked as tasted, without a rating.
-    updatePersonal((current) => {
-      const tastedRatings = { ...current.tastedRatings };
-      if (rating > 0) tastedRatings[key] = rating;
-      else delete tastedRatings[key];
-      return {
-        ...current,
-        tasted: current.tasted.includes(key) ? current.tasted : [...current.tasted, key],
-        tastedRatings,
-      };
-    });
-    if (!alreadyTasted) {
-      analytics.track({
-        metric: 'wine_tasted',
-        dimensionKey: stableId(key),
-        label: wine.name.slice(0, 120),
-        action: 'added',
-      }, analyticsEntityId(key));
-    }
+    updatePersonal((current) => rateWine(current, key, rating));
     if (rating > 0) {
       analytics.track({
         metric: 'wine_rating',
@@ -235,23 +181,20 @@ function Home() {
         action: ratingAction(rating),
       });
     }
-    setWineRatingTarget(null);
   };
 
   const saveProducerRating = (producer: Producer, rating: number) => {
     if (onSearchArea) recordTextSearch('result_action');
     const key = producerKey(producer);
-    if (personalStoreRef.current.state.producerRatings[key] === rating) return;
-    updatePersonal((current) => ({
-      ...current,
-      producerRatings: { ...current.producerRatings, [key]: rating },
-    }));
-    analytics.track({
-      metric: 'producer_rating',
-      dimensionKey: analyticsEntityId(key),
-      label: producer.name.slice(0, 120),
-      action: ratingAction(rating),
-    });
+    updatePersonal((current) => rateProducer(current, key, rating));
+    if (rating > 0) {
+      analytics.track({
+        metric: 'producer_rating',
+        dimensionKey: analyticsEntityId(key),
+        label: producer.name.slice(0, 120),
+        action: ratingAction(rating),
+      });
+    }
   };
 
   // The text alone decides what counts as a search result; filters and order only arrange it.
@@ -307,6 +250,39 @@ function Home() {
     });
     // On desktop the open stand is replaced, so Back always returns to the list.
     open(standUrl('search', analyticsEntityId(key)), { replace: standScreen });
+  };
+  // Back from the stand on a phone: the focus returns to its row, the scroll is already in place.
+  const lastStandKey = useRef<string | null>(null);
+  useEffect(() => {
+    if (selectedStand) { lastStandKey.current = selectedStand.key; return; }
+    if (!lastStandKey.current || document.activeElement !== document.body) return;
+    document.querySelector<HTMLElement>(`[data-stand-key="${CSS.escape(lastStandKey.current)}"]`)?.focus({ preventScroll: true });
+    lastStandKey.current = null;
+  }, [selectedStand]);
+  const renderStand = () => {
+    if (!selectedStand) return null;
+    const { key, producer } = selectedStand;
+    const position = onSearchArea ? results.findIndex((result) => result.key === key) + 1 || undefined : undefined;
+    return (
+      <StandDetail
+        key={key}
+        stand={selectedStand}
+        query={onSearchArea ? query : ''}
+        personal={personal}
+        back={desktop ? undefined : onSearchArea
+          ? { label: 'Risultati', onClick: () => close(listUrl) }
+          : { label: 'La mia fiera', onClick: () => close(personalUrl) }}
+        onToggleVisited={() => togglePersonalValue('visited', key, 'producer_visited', producer.name, position)}
+        onToggleFavorite={() => togglePersonalValue('favorites', key, 'producer_favorite', producer.name, position)}
+        onRate={(rating) => saveProducerRating(producer, rating)}
+        onToggleTasted={(wine) => togglePersonalValue('tasted', wineKey(wine), 'wine_tasted', wine.name)}
+        onRateWine={saveWineRating}
+        onWebsiteClick={() => {
+          if (onSearchArea) recordTextSearch('result_action');
+          void sendJourneyEvent({ kind: 'website_click', entityId: analyticsEntityId(key) });
+        }}
+      />
+    );
   };
   const regionConfirmLabel = (region: string) => {
     if (hasText || filters.pavilion || filters.type) return 'Vedi i banchi';
@@ -409,28 +385,14 @@ function Home() {
               />
             </main>
           )}
-          {selectedStand ? (
-            <aside className="stand-column">
-              {!desktop && <button className="back-link" type="button" onClick={() => close(listUrl)}><ChevronLeft size={22} aria-hidden="true" />Risultati</button>}
-              <ProducerCard
-                resultPosition={1} producer={selectedStand.producer} allWines={selectedStand.wines} searchQuery={query}
-                totalWineCount={selectedStand.wines.length} isExpanded onToggleExpanded={() => close(listUrl)}
-                onWebsiteClick={() => { recordTextSearch('result_action'); void sendJourneyEvent({ kind: 'website_click', entityId: analyticsEntityId(selectedStand.key) }); }}
-                isVisited={personal.visited.includes(selectedStand.key)}
-                isFavorite={personal.favorites.includes(selectedStand.key)}
-                rating={personal.producerRatings[selectedStand.key] ?? 0}
-                tastedWines={personal.tasted}
-                onToggleVisited={() => togglePersonalValue('visited', selectedStand.key, 'producer_visited', selectedStand.producer.name)}
-                onToggleFavorite={() => togglePersonalValue('favorites', selectedStand.key, 'producer_favorite', selectedStand.producer.name)}
-                onRate={(rating) => saveProducerRating(selectedStand.producer, rating)}
-                onToggleTasted={handleToggleTasted}
-              />
-            </aside>
-          ) : desktop && results.length > 0 && <p className="stand-column stand-placeholder">Scegli un banco dall’elenco.</p>}
+          {selectedStand
+            ? <div className="stand-column">{renderStand()}</div>
+            : desktop && results.length > 0 && <p className="stand-column stand-placeholder">Scegli un banco dall’elenco.</p>}
         </div>
       )}
 
-      {area === 'personal' && (
+      {area === 'personal' && standScreen && <div className="stand-layout"><div className="stand-column">{renderStand()}</div></div>}
+      {area === 'personal' && !standScreen && (
         <main className="page personal-page" data-testid="page-personal-list">
           {!isSignedIn
             ? <Link className="personal-login-button" href="/sign-in?return=la-mia-fiera" data-testid="link-personal-sign-in">Accedi</Link>
@@ -473,59 +435,6 @@ function Home() {
 
       {!desktop && <BottomNav current={currentSection} toVisit={toVisit} onSelect={selectSection} />}
 
-        <Dialog
-          open={wineRatingTarget !== null}
-          onOpenChange={(open) => {
-            if (!open) { cancelWineRatingPick(); setWineRatingTarget(null); }
-          }}
-        >
-          <DialogContent className="feedback-dialog-content" data-testid="dialog-wine-rating">
-            <DialogHeader className="feedback-dialog-header">
-              <DialogTitle className="feedback-dialog-title">Quanto ti è piaciuto?</DialogTitle>
-              <DialogDescription className="feedback-dialog-description">
-                {wineRatingTarget
-                  ? `Valuta “${wineRatingTarget.name}” da 1 a 5 stelle, oppure senza stelle.`
-                  : 'Scegli una valutazione da 1 a 5 stelle, oppure senza stelle.'}
-              </DialogDescription>
-            </DialogHeader>
-            <div className={`feedback-star-picker ${wineRatingPick ? 'rated-a' : ''}`} role="group" aria-label="Valuta questo vino da 1 a 5 stelle">
-              <button
-                className="feedback-star-button feedback-star-none"
-                type="button"
-                aria-label="Nessuna stella"
-                title="Nessuna stella"
-                data-testid="button-wine-rating-0"
-                onClick={() => saveWineRating(0)}
-              >
-                <Ban size={26} strokeWidth={1.8} aria-hidden="true" />
-              </button>
-              {[1, 2, 3, 4, 5].map((rating) => (
-                <button
-                  key={rating}
-                  className={`feedback-star-button ${wineRatingPick && rating <= wineRatingPick ? 'active' : ''} ${rating === wineRatingPick ? 'is-last' : ''}`}
-                  style={{ '--i': rating - 1 } as CSSProperties}
-                  type="button"
-                  aria-label={`${rating} ${rating === 1 ? 'stella' : 'stelle'}`}
-                  aria-pressed={wineRatingPick === rating}
-                  data-testid={`button-wine-rating-${rating}`}
-                  onClick={() => {
-                    if (wineRatingPick !== null) return;
-                    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { saveWineRating(rating); return; }
-                    setWineRatingPick(rating);
-                    // Let the stars fill and the last one shine, then save and close.
-                    wineRatingTimer.current = window.setTimeout(() => {
-                      wineRatingTimer.current = null;
-                      saveWineRating(rating);
-                      setWineRatingPick(null);
-                    }, (rating - 1) * 50 + 520);
-                  }}
-                >
-                  <Star size={30} strokeWidth={1.8} aria-hidden="true" />
-                </button>
-              ))}
-            </div>
-          </DialogContent>
-        </Dialog>
       <Dialog open={registrationComplete} onOpenChange={(open) => { if (!open) setLocation('/'); }}>
         <DialogContent className="registration-success-dialog" data-testid="dialog-registration-success">
           <span className="registration-success-icon" aria-hidden="true"><Check size={27} strokeWidth={2.5} /></span>

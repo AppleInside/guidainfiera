@@ -121,7 +121,7 @@ test('wiring is consent-gated, settled-query based and never emits legacy bulk i
   assert.match(app, /ref=\{exposureRoot\}/);
   const rows = readFileSync(new URL('../src/components/stand-results.tsx', import.meta.url), 'utf8');
   assert.match(rows, /data-exposure-kind="producer"/);
-  const card = readFileSync(new URL('../src/components/producer-card.tsx', import.meta.url), 'utf8');
+  const card = readFileSync(new URL('../src/components/stand-detail.tsx', import.meta.url), 'utf8');
   assert.match(card, /data-exposure-kind="wine"/);
   const hook = readFileSync(new URL('../src/hooks/use-result-exposures.ts', import.meta.url), 'utf8');
   assert.match(hook, /if \(!enabled \|\| !normalized\) return/);

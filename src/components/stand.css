@@ -181,7 +181,68 @@
   .filter-row { gap: 6px; }
   .filter-row .plain-select { width: 92px; }
   .order-switch button { padding: 0 10px; }
+  .stand-actions button { font-size: 15px; }
 }
+
+/* ---- Scheda del banco ---- */
+.stand-column { width: min(680px, 100%); margin-inline: auto; }
+.stand-detail { padding: 8px 16px 24px; }
+.stand-back {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 4px -8px;
+  padding: 0 12px 0 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--burgundy);
+  font-weight: 700;
+}
+.stand-detail h1 { margin: 0; color: var(--burgundy); font-size: 27px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; }
+.stand-detail h1:focus { outline: none; }
+.stand-place { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+.stand-board { display: grid; grid-template-columns: 1.15fr .8fr .9fr; margin: 16px 0 0; padding: 14px 6px 12px; border-radius: 16px; background: var(--lime); color: var(--lime-ink); text-align: center; }
+.stand-board dt { font-size: 14px; font-weight: 600; }
+.stand-board dd { margin: 0; font-size: 44px; font-weight: 800; line-height: 52px; letter-spacing: -.03em; }
+.stand-board dd.is-word { font-size: 34px; }
+.stand-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.stand-actions button {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 8px;
+  border: 1px solid var(--burgundy);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--burgundy);
+  font-weight: 700;
+}
+.stand-actions button[aria-pressed='true'] { background: var(--burgundy); color: #fff; }
+.stand-actions button[aria-pressed='true'] .heart { fill: currentColor; }
+.stand-vote, .wine-vote { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.stand-vote { margin-top: 10px; padding: 8px 6px 8px 14px; border-radius: 12px; background: var(--warm); font-size: 15px; font-weight: 600; }
+.star-rating { display: flex; flex: none; }
+.star-rating button { display: grid; width: 44px; height: 44px; place-items: center; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--burgundy); }
+.star-rating button.active svg { fill: currentColor; }
+.app-shell .star-rating button:focus-visible { outline-offset: -3px; }
+.stand-link { display: inline-flex; min-height: 48px; align-items: center; color: var(--burgundy); font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.stand-wines { margin-top: 12px; }
+.stand-wines h2 { margin: 0; padding-bottom: 8px; border-bottom: 2px solid var(--burgundy); font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+.stand-wines ul { margin: 0; padding: 0; list-style: none; }
+.stand-wines li { padding: 10px 0; border-bottom: 1px solid var(--row-line); }
+.wine-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.wine-title, .wine-facts { display: block; overflow-wrap: anywhere; }
+.wine-title { font-size: 16px; font-weight: 600; line-height: 1.3; }
+.wine-facts, .wine-vote { color: var(--muted); font-size: 14px; }
+.wine-vote { margin-top: 2px; }
+.wine-vote .star-rating { margin-right: -8px; }
+.taste-button { min-height: 44px; padding: 0 12px; border: 1px solid #927D7A; border-radius: 22px; background: transparent; color: var(--burgundy); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.taste-button[aria-pressed='true'] { border-color: var(--burgundy); background: var(--burgundy); color: #fff; }
+.stand-note { margin: 0; padding-top: 14px; color: var(--muted); font-size: 14px; }
 
 /* ---- Desktop: filtri, elenco, scheda ---- */
 @media (min-width: 1000px) {
@@ -230,7 +291,7 @@
   .desktop-filters .region-map path { stroke: var(--warm); stroke-width: 4; }
   .results-page { width: 100%; padding: 6px 0; border-radius: 16px; background: #fff; }
   .results-page .order-switch { margin: 6px 16px 6px 0; }
-  .stand-column { padding: 16px 4px 0; border-radius: 16px; background: var(--surface); }
+  .stand-column { width: 100%; padding: 12px 4px 0; border-radius: 16px; background: var(--surface); }
   .stand-placeholder { margin: 0; padding: 40px 20px; color: var(--muted); text-align: center; }
   /* Inside the list, so it never covers the open stand. */
   .back-to-top { position: sticky; right: auto; bottom: 24px; margin: -64px 16px 16px auto; }
