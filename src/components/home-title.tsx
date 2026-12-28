@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState, type CSSProperties } from 'react';
 import { producers, wines } from '@/lib/catalog';
 
 // Always with the dot (8.048): some browsers leave it out on four digits.
@@ -12,13 +12,14 @@ const labels = number(wines.length);
 const phrases = [
   'Cerca un vino, un vignaiolo o una regione',
   `Cerca tra ${stands} banchi, scegli tra ${labels} vini`,
-  `${labels} vini da scoprire, un calice alla volta`,
-  `${stands} banchi da girare senza perdersi`,
+  'Organizza la tua visita',
+  'Salva i vini che preferisci',
+  'Condividi con gli amici i tuoi vini preferiti',
 ];
 const phraseTime = 4500;
 
 /**
- * Home title whose phrases take turns. They all share one grid cell, so the search field below
+ * Home title whose phrases take turns, each one composed word by word. They all share one grid cell, so the search field below
  * never moves. Screen readers get one fixed sentence; with reduced motion the first phrase stays.
  */
 export function HomeTitle({ paused }: { paused: boolean }) {
@@ -36,7 +37,11 @@ export function HomeTitle({ paused }: { paused: boolean }) {
     <h1 className="home-title" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
       <span className="sr-only">{phrases[0]}: {stands} banchi e {labels} vini</span>
       {phrases.map((phrase, index) => (
-        <span key={phrase} className={`home-phrase ${index === current ? 'is-current' : index === previous ? 'is-past' : ''}`} aria-hidden="true">{phrase}</span>
+        <span key={phrase} className={`home-phrase ${index === current ? 'is-current' : index === previous ? 'is-past' : ''}`} aria-hidden="true">
+          {phrase.split(' ').map((word, position) => (
+            <Fragment key={position}>{position > 0 && ' '}<span className="home-word" style={{ '--word': position } as CSSProperties}>{word}</span></Fragment>
+          ))}
+        </span>
       ))}
     </h1>
   );

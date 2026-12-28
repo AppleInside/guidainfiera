@@ -100,19 +100,28 @@ html:has(.screen-home), html:has(.screen-home) body { background: #181719; }
   letter-spacing: -.02em;
   text-wrap: balance;
 }
-/* The phrases overlap in one cell, as tall as the longest: they come in from the right
-   and leave to the left. See home-title.tsx. */
+/* The phrases overlap in one cell, as tall as the longest. Each is composed word by word from
+   the right, coming into focus, and leaves to the left the same way. See home-title.tsx. */
 h1.home-title { display: grid; align-items: end; }
-.home-phrase {
-  grid-area: 1 / 1;
-  visibility: hidden;
+.home-phrase { grid-area: 1 / 1; visibility: hidden; transition: visibility 0s .6s; }
+.home-phrase.is-current { visibility: visible; transition: none; }
+.home-word {
+  display: inline-block;
   opacity: 0;
-  transform: translateX(56px);
-  transition: opacity .3s ease-in, transform .35s ease-in, visibility 0s .35s;
+  filter: blur(6px);
+  transform: translateX(32px);
+  transition: opacity .25s ease-in, filter .25s ease-in, transform .3s ease-in;
+  transition-delay: calc(var(--word) * 30ms);
 }
-.home-phrase.is-past { transform: translateX(-56px); }
-.home-phrase.is-current { visibility: visible; opacity: 1; transform: none; transition: opacity .4s ease-out .25s, transform .5s ease-out .25s, visibility 0s .25s; }
-@media (prefers-reduced-motion: reduce) { .home-phrase, .home-phrase.is-current { transition: none; } }
+.is-past .home-word { transform: translateX(-24px); }
+.is-current .home-word {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition: opacity .45s ease-out, filter .5s ease-out, transform .65s cubic-bezier(.2, .9, .25, 1);
+  transition-delay: calc(.35s + var(--word) * 90ms);
+}
+@media (prefers-reduced-motion: reduce) { .home-phrase, .home-word, .is-current .home-word { transition: none; } }
 
 .explore-button {
   display: flex;
