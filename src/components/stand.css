@@ -24,7 +24,7 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.plain-select { height: 44px; min-width: 0; border: 0; border-radius: 8px; background: transparent; color: var(--burgundy); font-weight: 700; text-overflow: ellipsis; }
+.plain-select { height: 44px; min-width: 0; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--burgundy); font-weight: 700; text-overflow: ellipsis; }
 
 /* ---- Cartello ---- */
 .stand-sign {
@@ -55,31 +55,26 @@
   background: var(--surface);
   color: var(--ink);
 }
-.app-shell .phone-filters :is(button, select):focus-visible { outline-color: var(--burgundy); outline-offset: -3px; }
-.filter-chips { display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px 8px; scrollbar-width: none; }
-.filter-chips::-webkit-scrollbar { display: none; }
-.filter-chip {
-  display: flex;
-  min-height: 44px;
-  flex: none;
-  align-items: center;
-  gap: 5px;
-  padding: 0 14px;
+.filter-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px 16px 8px; }
+.filter-field {
+  position: relative;
+  min-width: 0;
+  padding: 7px 8px 8px 11px;
   border: 1px solid var(--line);
-  border-radius: 22px;
+  border-radius: 12px;
   background: #fff;
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 600;
-  white-space: nowrap;
 }
-.filter-chip span { font-weight: 400; }
-.filter-chip[aria-pressed='true'] { border-color: var(--burgundy); background: var(--burgundy); color: #fff; }
-.filter-chip.is-map { padding-right: 10px; border-color: var(--burgundy); color: var(--burgundy); font-weight: 700; }
-.filter-chip.is-region { padding-right: 12px; border-color: var(--lime); background: var(--lime); color: var(--lime-ink); font-weight: 700; }
-.filter-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px 10px; }
-.filter-row label { display: flex; min-width: 0; align-items: center; gap: 4px; color: var(--muted); font-size: 14px; }
-.filter-row .plain-select { width: 124px; font-size: 15px; }
+.filter-field-label { display: flex; align-items: center; justify-content: space-between; gap: 4px; color: var(--muted); font-size: 13px; line-height: 18px; }
+.filter-field-label svg { flex: none; color: var(--burgundy); }
+.filter-field-value { display: block; color: var(--burgundy); font-size: 15px; font-weight: 700; line-height: 19px; }
+.filter-field.is-active { border-color: var(--lime); background: var(--lime); }
+.filter-field.is-active :is(.filter-field-label, .filter-field-label svg, .filter-field-value) { color: var(--lime-ink); }
+/* The real control is invisible and as large as the box; the focus ring is drawn outside the box, away from the text. */
+.filter-field :is(button, select) { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; cursor: pointer; font-size: 16px; }
+.filter-field:has(:focus-visible) { outline: 3px solid var(--burgundy); outline-offset: 1px; }
+.filter-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px 10px; color: var(--muted); font-size: 14px; }
+.filter-row .text-button { font-size: 15px; }
+.app-shell .phone-filters .filter-row button:focus-visible { outline-color: var(--burgundy); outline-offset: -3px; }
 .order-switch { display: flex; flex: none; overflow: hidden; border: 1px solid var(--burgundy); border-radius: 12px; }
 .order-switch button { min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: var(--burgundy); font-size: 15px; font-weight: 700; }
 .order-switch button[aria-pressed='true'] { background: var(--burgundy); color: #fff; }
@@ -178,8 +173,11 @@
   .group-title.is-sticky { top: 0; }
 }
 @media (max-width: 359px) {
-  .filter-row { gap: 6px; }
-  .filter-row .plain-select { width: 92px; }
+  .filter-fields { gap: 6px; }
+  .filter-field { padding-inline: 8px 5px; }
+  .filter-field-label { gap: 1px; font-size: 12px; }
+  .filter-field-label svg { width: 14px; }
+  .filter-field-value { font-size: 14px; }
   .order-switch button { padding: 0 10px; }
   .stand-actions button { font-size: 15px; }
 }
@@ -286,7 +284,7 @@
   .desktop-filters button[aria-pressed='true'], .desktop-filters button[aria-pressed='true'] span { background: var(--burgundy); color: #fff; }
   .app-shell .desktop-filters :is(button, select):focus-visible { outline-offset: -3px; }
   .app-shell .desktop-filters button[aria-pressed='true']:focus-visible { outline-color: var(--lime); }
-  .desktop-filters .plain-select { width: 100%; padding: 0 6px; color: var(--ink); font-size: 15px; font-weight: 600; }
+  .desktop-filters .plain-select { width: 100%; color: var(--ink); font-size: 15px; font-weight: 600; }
   .desktop-filters .region-map { max-width: 240px; margin-top: 8px; }
   .desktop-filters .region-map path { stroke: var(--warm); stroke-width: 4; }
   .results-page { width: 100%; padding: 6px 0; border-radius: 16px; background: #fff; }

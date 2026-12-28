@@ -1,8 +1,9 @@
 'use client';
 
-import { ChevronDown, X } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { RegionMap, RegionSelect } from '@/components/region-map';
-import { pavilionName, pavilions, pavilionShortName, wineTypes, type StandFilters, type StandOrder } from '@/lib/stand-list';
+import { hasFilters, emptyFilters, pavilionName, pavilions, pavilionShortName, wineTypes, type StandFilters, type StandOrder } from '@/lib/stand-list';
 
 type FilterProps = {
   filters: StandFilters;
@@ -28,35 +29,41 @@ export function OrderSwitch({ order, onOrder }: OrderProps) {
   );
 }
 
+/** Label, current value and the control that covers the whole box. */
+function FilterField({ label, value, active, children }: { label: string; value: string; active: boolean; children: ReactNode }) {
+  return (
+    <div className={`filter-field ${active ? 'is-active' : ''}`}>
+      <span className="filter-field-label" aria-hidden="true">{label}<ChevronDown size={16} strokeWidth={2.4} /></span>
+      <span className="filter-field-value" aria-hidden="true">{value}</span>
+      {children}
+    </div>
+  );
+}
+
 export function PhoneFilters({ order, onOrder, onOpenMap, ...props }: FilterProps & OrderProps & { onOpenMap: () => void }) {
   const { filters, onChange } = props;
   return (
     <div className="phone-filters">
-      <div className="filter-chips" role="group" aria-label="Filtra per regione e padiglione">
-        {filters.region ? (
-          <button className="filter-chip is-region" type="button" aria-label={`Togli il filtro ${filters.region}`}
-            data-testid="button-clear-region" onClick={() => onChange({ region: '' })}>
-            {filters.region}<X size={18} strokeWidth={2.4} aria-hidden="true" />
-          </button>
-        ) : (
-          <button className="filter-chip is-map" type="button" data-testid="button-region" onClick={onOpenMap}>
-            Regione<ChevronDown size={18} strokeWidth={2.4} aria-hidden="true" />
-          </button>
-        )}
-        {pavilionOptions(props).map(({ value, count }) => (
-          <button key={value} className="filter-chip" type="button" aria-pressed={filters.pavilion === value}
-            data-testid={`button-pavilion-${value || 'tutti'}`} onClick={() => onChange({ pavilion: value })}>
-            {value ? pavilionShortName(value) : 'Tutti'} <span>{count.toLocaleString('it-IT')}</span>
-          </button>
-        ))}
-      </div>
-      <div className="filter-row">
-        <label>Tipo
-          <select className="plain-select" value={filters.type} data-testid="select-type" onChange={(event) => onChange({ type: event.target.value })}>
+      <div className="filter-fields" role="group" aria-label="Filtra i banchi">
+        <FilterField label="Regione" value={filters.region || 'Tutte'} active={Boolean(filters.region)}>
+          <button type="button" aria-label={`Regione: ${filters.region || 'tutte'}`} data-testid="button-region" onClick={onOpenMap} />
+        </FilterField>
+        <FilterField label="Padiglione" value={filters.pavilion ? pavilionShortName(filters.pavilion) : 'Tutti'} active={Boolean(filters.pavilion)}>
+          <select aria-label="Padiglione" value={filters.pavilion} data-testid="select-pavilion" onChange={(event) => onChange({ pavilion: event.target.value })}>
+            {pavilionOptions(props).map(({ value }) => <option key={value} value={value}>{value ? pavilionName(value) : 'Tutti'}</option>)}
+          </select>
+        </FilterField>
+        <FilterField label="Tipo" value={filters.type || 'Tutti'} active={Boolean(filters.type)}>
+          <select aria-label="Tipo di vino" value={filters.type} data-testid="select-type" onChange={(event) => onChange({ type: event.target.value })}>
             <option value="">Tutti</option>
             {wineTypes.map((type) => <option key={type} value={type}>{type}</option>)}
           </select>
-        </label>
+        </FilterField>
+      </div>
+      <div className="filter-row">
+        {hasFilters(filters)
+          ? <button className="text-button" type="button" data-testid="button-reset-filters" onClick={() => onChange(emptyFilters)}>Togli filtri</button>
+          : <span>Ordina per</span>}
         <OrderSwitch order={order} onOrder={onOrder} />
       </div>
     </div>

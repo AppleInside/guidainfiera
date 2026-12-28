@@ -24,10 +24,10 @@ export function RegionPage({ region, confirmLabel, onConfirm, onBack }: {
       <div className="region-page-choice">
         <div className="region-page-select">
           <span>{picked ? 'Hai scelto' : 'Tocca la cartina'}</span>
-          <RegionSelect region={picked} emptyLabel="Scegli dall’elenco" onSelect={setPicked} />
+          <RegionSelect region={picked} emptyLabel={region ? 'Tutta Italia' : 'Scegli dall’elenco'} onSelect={setPicked} />
         </div>
-        <button className="solid-button" type="button" disabled={!picked} data-testid="button-confirm-region" onClick={() => onConfirm(picked)}>
-          {picked ? confirmLabel(picked) : 'Nessuna regione scelta'}
+        <button className="solid-button" type="button" disabled={!picked && !region} data-testid="button-confirm-region" onClick={() => onConfirm(picked)}>
+          {picked ? confirmLabel(picked) : region ? 'Vedi tutta Italia' : 'Nessuna regione scelta'}
         </button>
       </div>
     </main>
