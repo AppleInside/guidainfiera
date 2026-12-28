@@ -31,11 +31,12 @@ export function HomeTitle({ paused }: { paused: boolean }) {
     return () => window.clearInterval(timer);
   }, [paused, hovered]);
 
+  const previous = (current + phrases.length - 1) % phrases.length;
   return (
     <h1 className="home-title" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
       <span className="sr-only">{phrases[0]}: {stands} banchi e {labels} vini</span>
       {phrases.map((phrase, index) => (
-        <span key={phrase} className={`home-phrase ${index === current ? 'is-current' : ''}`} aria-hidden="true">{phrase}</span>
+        <span key={phrase} className={`home-phrase ${index === current ? 'is-current' : index === previous ? 'is-past' : ''}`} aria-hidden="true">{phrase}</span>
       ))}
     </h1>
   );

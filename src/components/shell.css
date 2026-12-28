@@ -100,16 +100,18 @@ html:has(.screen-home), html:has(.screen-home) body { background: #181719; }
   letter-spacing: -.02em;
   text-wrap: balance;
 }
-/* The phrases overlap in one cell, as tall as the longest: see home-title.tsx. */
+/* The phrases overlap in one cell, as tall as the longest: they come in from the right
+   and leave to the left. See home-title.tsx. */
 h1.home-title { display: grid; align-items: end; }
 .home-phrase {
   grid-area: 1 / 1;
   visibility: hidden;
   opacity: 0;
-  transform: translateY(-10px);
-  transition: opacity .3s ease, transform .3s ease, visibility 0s .3s;
+  transform: translateX(56px);
+  transition: opacity .3s ease-in, transform .35s ease-in, visibility 0s .35s;
 }
-.home-phrase.is-current { visibility: visible; opacity: 1; transform: none; transition: opacity .45s ease .25s, transform .45s ease .25s, visibility 0s .25s; }
+.home-phrase.is-past { transform: translateX(-56px); }
+.home-phrase.is-current { visibility: visible; opacity: 1; transform: none; transition: opacity .4s ease-out .25s, transform .5s ease-out .25s, visibility 0s .25s; }
 @media (prefers-reduced-motion: reduce) { .home-phrase, .home-phrase.is-current { transition: none; } }
 
 .explore-button {
