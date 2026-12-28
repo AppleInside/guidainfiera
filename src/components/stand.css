@@ -167,6 +167,8 @@
 .region-page-select .plain-select { max-width: 220px; font-size: 17px; }
 
 @media (max-width: 999px) {
+  /* Room for the floating button below the last row and "Mostra altri banchi". */
+  .results-page { padding-bottom: 72px; }
   .group-title.is-sticky { position: sticky; z-index: 1; top: calc(var(--search-viewport-top, 0px) + var(--search-dock-height, 0px)); background: var(--surface); }
 }
 @media (max-width: 999px) and (max-height: 520px) {
@@ -318,6 +320,6 @@
   .results-page .order-switch { margin: 6px 16px 6px 0; }
   .stand-column { width: 100%; padding: 12px 4px 0; border-radius: 16px; background: var(--surface); }
   .stand-placeholder { margin: 0; padding: 40px 20px; color: var(--muted); text-align: center; }
-  /* Inside the list, so it never covers the open stand. */
-  .back-to-top { position: sticky; right: auto; bottom: 24px; margin: -64px 16px 16px auto; }
+  /* Across the gap between list and stand (24px): it covers neither the hearts nor "Mostra altri banchi". */
+  .back-to-top { position: sticky; right: auto; bottom: 24px; width: 40px; height: 40px; margin: -56px -32px 16px auto; }
 }
