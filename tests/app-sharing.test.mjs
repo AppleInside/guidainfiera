@@ -16,9 +16,9 @@ test('app sharing opens WhatsApp with an introduction and the public app URL', (
   assert.ok(!url.searchParams.has('phone'));
 });
 
-test('burger menu exposes one share action opening the method chooser', () => {
-  const header = readFileSync(new URL('../src/components/home-header.tsx', import.meta.url), 'utf8');
-  assert.match(header, /data-testid="menu-share-app"[\s\S]*?setOpen\(false\); setQrOpen\(true\)/);
-  assert.ok(!header.includes('menu-share-qr'));
-  assert.ok(!header.includes('href={appWhatsAppShareUrl}'));
+test('"Altro" exposes one share action opening the method chooser', () => {
+  const more = readFileSync(new URL('../src/components/more-page.tsx', import.meta.url), 'utf8');
+  assert.match(more, /data-testid="menu-share-app"[\s\S]{0,40}?setQrOpen\(true\)/);
+  assert.ok(!more.includes('menu-share-qr'));
+  assert.ok(!more.includes('href={appWhatsAppShareUrl}'));
 });

@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { createProducersWhatsAppUrl } from '../src/lib/producer-sharing.ts';
+import { wineKey } from '../src/lib/catalog-model.ts';
+import { createTastedWinesWhatsAppUrl } from '../src/lib/tasted-sharing.ts';
 import { sharingFooter } from '../src/lib/sharing-footer.ts';
 
 const producers = Object.freeze([
@@ -37,10 +39,14 @@ test('visited and favorite messages encode names, location and stand correctly',
 });
 
 test('tasted wines use the same footer as visited and favorite shares', () => {
-  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
-  const builder = app.slice(app.indexOf('const createTastedWinesWhatsAppUrl'), app.indexOf('const loadPersonalStore'));
-  assert.match(builder, /entries,[\s\S]*?sharingFooter,/);
-  assert.match(app, /import \{ sharingFooter \} from '@\/lib\/sharing-footer'/);
+  const wine = {
+    producer: 'Tenuta l’Apparita', name: 'Rosso & Co', vintage: '2023', appellation: 'Chianti DOCG', type: 'Rosso',
+  };
+  const text = new URL(createTastedWinesWhatsAppUrl([wine, { ...wine, name: 'Bianco' }], { [wineKey(wine)]: 4 })).searchParams.get('text');
+  assert.ok(text.startsWith('🍷 I miei vini assaggiati\n'));
+  assert.ok(text.includes('1. Rosso & Co\n   Tenuta l’Apparita · Annata 2023 · Chianti DOCG · 4/5 stelle'));
+  assert.ok(text.includes('2. Bianco\n   Tenuta l’Apparita · Annata 2023 · Chianti DOCG\n'));
+  assert.ok(text.endsWith(sharingFooter));
 });
 
 test('each share contains only the supplied list, including a single producer', () => {
@@ -50,7 +56,7 @@ test('each share contains only the supplied list, including a single producer', 
 });
 
 test('both producer lists expose their own share action and empty lists cannot be shared', () => {
-  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../src/components/personal-list.tsx', import.meta.url), 'utf8');
   assert.ok(app.includes('action={<ProducerWhatsAppShare records={visitedProducers} list="visited" />}'));
   assert.ok(app.includes('action={<ProducerWhatsAppShare records={favoriteProducers} list="favorites" />}'));
   const component = readFileSync(new URL('../src/components/producer-whatsapp-share.tsx', import.meta.url), 'utf8');

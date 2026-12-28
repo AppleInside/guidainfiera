@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 export function searchViewportInsets(
   offsetTop: number,
@@ -13,9 +13,6 @@ export function searchViewportInsets(
     safeTop: compact ? Math.max(safeTop, previousSafeTop) : Math.max(0, safeTop),
   };
 }
-
-/** Distance (px) to keep between the bottom of the search dock and the first result. */
-export const searchDockGap = 10;
 
 /**
  * Safari can pan the visual viewport independently of the layout viewport
@@ -42,7 +39,7 @@ export function useSearchViewport(compact: boolean, resultsKey: string) {
 
     const update = () => {
       if (!hero || !host) return;
-      const mobile = window.matchMedia('(max-width: 680px)').matches;
+      const mobile = window.matchMedia('(max-width: 999px)').matches;
       const currentSafe = Number.parseFloat(getComputedStyle(probe).paddingTop) || 0;
       const insets = searchViewportInsets(
         mobile ? viewport?.offsetTop ?? 0 : 0,
@@ -55,13 +52,9 @@ export function useSearchViewport(compact: boolean, resultsKey: string) {
       host.style.setProperty('--search-viewport-top', `${insets.top}px`);
       host.style.setProperty('--search-safe-top', `${insets.safeTop}px`);
     };
-    const guidance = hero?.querySelector<HTMLElement>('.search-guidance') ?? null;
     const updateHeight = () => {
       if (!hero || !host) return;
       host.style.setProperty('--search-dock-height', `${hero.getBoundingClientRect().height}px`);
-      // Real height of the guidance line, so it collapses in step with the dock
-      // instead of waiting for an oversized max-height to shrink first.
-      if (guidance && !compact) host.style.setProperty('--search-guidance-height', `${guidance.scrollHeight}px`);
     };
     const schedule = () => {
       cancelAnimationFrame(frame);
@@ -84,38 +77,13 @@ export function useSearchViewport(compact: boolean, resultsKey: string) {
     };
   }, [compact]);
 
-  // Desktop centres the idle search vertically (margin: auto), which CSS cannot
-  // animate: the dock would jump to the top in one frame. Slide it from where
-  // it was instead, with the same duration and curve used on mobile.
-  const lastTopRef = useRef<number | null>(null);
-  const panelTop = () => heroRef.current?.querySelector('.search-panel')?.getBoundingClientRect().top ?? null;
-  useEffect(() => {
-    // Where the panel is on screen now (mid-slide included), for the next switch.
-    lastTopRef.current = panelTop();
-  });
+  // New search: start from the top, so the first stand sits right below the dock. Safari scrolls
+  // the page while opening the keyboard, so check again once it has settled. Coming back to the
+  // same results is not a new search: the reading position is restored by the caller.
+  const lastResultsKey = useRef(resultsKey);
   useLayoutEffect(() => {
-    const hero = heroRef.current;
-    const before = lastTopRef.current;
-    if (!hero || before === null) return;
-    const mobile = window.matchMedia('(max-width: 680px)').matches;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const now = panelTop();
-    if (now === null) return;
-    const delta = before - now;
-    if (mobile || reduce || Math.abs(delta) < 1 || typeof hero.animate !== 'function') return;
-    const animation = hero.animate(
-      [{ transform: `translateY(${delta}px)` }, { transform: 'translateY(0)' }],
-      { duration: 320, easing: 'cubic-bezier(.22, 1, .36, 1)' },
-    );
-    return () => animation.cancel();
-  }, [compact]);
-
-  // Entering the compact search (from the empty page) or getting new results:
-  // start from the top, so the first card sits right below the dock. Safari
-  // scrolls the page while opening the keyboard and the dock shrinks over
-  // ~320ms, so check again once both have settled.
-  useLayoutEffect(() => {
-    if (!compact) return;
+    if (!compact || lastResultsKey.current === resultsKey) return;
+    lastResultsKey.current = resultsKey;
     const toTop = () => { if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'auto' }); };
     toTop();
     const timer = window.setTimeout(toTop, 360);

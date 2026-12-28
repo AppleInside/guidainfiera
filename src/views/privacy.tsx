@@ -6,9 +6,9 @@ import '@/components/profile-sync-panel.css';
 
 export function PrivacyPage() {
   return (
-    <main className="app-shell"><div className="wrap"><article className="psp privacy-policy">
+    <main className="document-page"><article className="psp privacy-policy">
       <div className="psp-top">
-        <Link className="psp-back" href="/">
+        <Link className="back-link" href="/?vista=altro">
           <ChevronLeft size={20} strokeWidth={1.8} aria-hidden="true" />
           <span>Torna alla guida</span>
         </Link>
@@ -87,6 +87,6 @@ export function PrivacyPage() {
           e revocare il consenso. Puoi presentare reclamo al Garante per la protezione dei dati personali.
           Non prendiamo decisioni con effetti giuridici basate esclusivamente su trattamenti automatizzati.</p>
       </section>
-    </article></div></main>
+    </article></main>
   );
 }

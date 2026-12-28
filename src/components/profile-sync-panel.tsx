@@ -59,9 +59,9 @@ export function ProfileSyncPanel({ status, error, guestPreview, onImportGuest, o
   return (
     <section className="psp" aria-labelledby="psp-title">
       <div className="psp-top">
-        <Link href="/la-mia-fiera" className="psp-back">
+        <Link href="/?vista=altro" className="back-link">
           <ChevronLeft size={20} strokeWidth={1.8} aria-hidden="true" />
-          <span>La mia fiera</span>
+          <span>Altro</span>
         </Link>
         {isLoaded && isSignedIn && (
           <button type="button" className="psp-logout" onClick={() => signOut({ redirectUrl: '/' })}>

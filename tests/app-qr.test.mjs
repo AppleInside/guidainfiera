@@ -20,11 +20,11 @@ test('public app QR renders locally in black and white with a four-module quiet 
   assert.equal(publicAppUrl, 'https://guidainfiera.it');
 });
 
-test('menu opens a QR dialog using the same public URL as app shares', () => {
-  const header = readFileSync(new URL('../src/components/home-header.tsx', import.meta.url), 'utf8');
+test('"Altro" opens a QR dialog using the same public URL as app shares', () => {
+  const more = readFileSync(new URL('../src/components/more-page.tsx', import.meta.url), 'utf8');
   const dialog = readFileSync(new URL('../src/components/app-qr-dialog.tsx', import.meta.url), 'utf8');
-  assert.match(header, /data-testid="menu-share-app"[\s\S]*?setOpen\(false\); setQrOpen\(true\)/);
-  assert.match(header, /<AppQrDialog open=\{qrOpen\} onOpenChange=\{setQrOpen\}/);
+  assert.match(more, /data-testid="menu-share-app"[\s\S]{0,40}?setQrOpen\(true\)/);
+  assert.match(more, /<AppQrDialog open=\{qrOpen\} onOpenChange=\{setQrOpen\}/);
   assert.match(dialog, /value=\{`\$\{publicAppUrl\}\?utm_source=qr&utm_campaign=app`\}/);
   assert.match(dialog, /marginSize=\{4\}/);
   assert.match(dialog, /onCloseAutoFocus/);

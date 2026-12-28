@@ -1,0 +1,231 @@
+/* Struttura comune: testata di ricerca, pagine, barra in basso.
+   Sotto i 1000px (stessa soglia di use-is-desktop.ts) c'è la barra in basso. */
+.app-shell {
+  --lime-ink: #3F0610;
+  --row-line: #DDD8D0;
+  --nav-height: 68px;
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  overflow-x: clip;
+  background: var(--surface);
+}
+.app-shell :is(button, input, select, a, summary, textarea):focus-visible { outline: 3px solid var(--burgundy); outline-offset: 2px; }
+.search-header :is(button, a, input):focus-visible { outline-color: var(--lime); }
+
+/* La foto sfocata resta solo in home. */
+.app-shell.screen-home { position: relative; isolation: isolate; background: transparent; }
+.app-shell.screen-home::before {
+  position: fixed;
+  z-index: -1;
+  inset: -12px;
+  content: '';
+  background: url('/images/vignaioli-in-fiera.jpg?v=2') center 48% / cover no-repeat;
+  filter: blur(8px) brightness(.56);
+  pointer-events: none;
+}
+/* Dark fallback so overscroll / safe-area chrome never shows pale bands (home only). */
+html:has(.screen-home), html:has(.screen-home) body { background: #181719; }
+
+/* ---- Testata ---- */
+.search-header {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px 16px;
+  background: var(--burgundy);
+  color: #fff;
+}
+.header-brand { display: block; border-radius: 6px; }
+.header-brand img { display: block; width: 236px; height: auto; }
+.header-back {
+  display: grid;
+  width: 48px;
+  height: 52px;
+  flex: none;
+  place-items: center;
+  margin-left: -12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+.search-form { position: relative; min-width: 0; flex: 1 1 0; margin: 0; }
+.search-icon { position: absolute; top: 50%; left: 15px; transform: translateY(-50%); color: var(--burgundy); pointer-events: none; }
+.search-input {
+  width: 100%;
+  height: 52px;
+  padding: 0 50px 0 46px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 17px;
+  appearance: none;
+}
+.search-input::placeholder { color: var(--muted); opacity: 1; }
+.search-input::-webkit-search-cancel-button { display: none; }
+.clear-button {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+}
+.app-shell .search-form .clear-button:focus-visible { outline-color: var(--burgundy); outline-offset: -3px; }
+
+.screen-home .search-header {
+  position: static;
+  display: block;
+  padding: calc(env(safe-area-inset-top, 0px) + 28px) 16px 24px;
+  background: transparent;
+}
+.home-title {
+  max-width: 340px;
+  margin: clamp(28px, 12dvh, 104px) 0 18px;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+
+@media (max-width: 999px) {
+  /* Safari can pan the page under its keyboard: the search follows the visible area. */
+  .screen-list .search-header { top: var(--search-viewport-top, 0px); padding-top: calc(var(--search-safe-top, env(safe-area-inset-top, 0px)) + 14px); }
+  .screen-list .page { margin-top: var(--search-viewport-top, 0px); }
+  /* The other screens have their own title. */
+  .app-shell:not(.screen-home, .screen-list) .search-header { display: none; }
+  .app-shell:not(.screen-home, .screen-list) { padding-top: env(safe-area-inset-top, 0px); }
+  .app-shell { padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 999px) and (max-height: 520px) {
+  .screen-list .search-header { position: static; }
+}
+/* No rubber-band bounce while searching: it dragged the dock away from the top. */
+html:has(.screen-list), html:has(.screen-list) body { overscroll-behavior-y: none; }
+
+/* ---- Pagine ---- */
+.page { width: min(680px, 100%); flex: 1; margin-inline: auto; padding: 20px 16px 24px; }
+.page-title { margin: 0 0 14px; color: var(--burgundy); font-size: 27px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+.wide-button {
+  display: flex;
+  width: 100%;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid var(--burgundy);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--burgundy);
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+.legal-disclaimer { margin: 18px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.legal-disclaimer a { color: var(--burgundy); }
+
+/* ---- Barra in basso ---- */
+.nav-count {
+  display: inline-grid;
+  min-width: 20px;
+  height: 20px;
+  place-items: center;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--burgundy);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+.bottom-nav {
+  position: fixed;
+  z-index: 30;
+  inset: auto 0 0;
+  display: grid;
+  height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border-top: 1px solid var(--line);
+  background: #fff;
+}
+.bottom-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #5B5B56;
+  font-size: 13px;
+  font-weight: 600;
+}
+.bottom-nav-item[aria-current] { color: var(--burgundy); font-weight: 700; }
+.app-shell .bottom-nav-item:focus-visible { outline-offset: -4px; }
+.bottom-nav-icon { position: relative; display: grid; }
+.bottom-nav-icon .nav-count { position: absolute; top: -8px; left: 14px; }
+/* The bar never floats above the on-screen keyboard. */
+@media (pointer: coarse) {
+  .app-shell.search-focused .bottom-nav { display: none; }
+}
+
+/* ---- Desktop ---- */
+@media (min-width: 1000px) {
+  .bottom-nav { display: none; }
+  .app-shell { background: var(--warm); }
+  .search-header { flex-wrap: nowrap; gap: 24px; padding: 16px max(24px, calc((100vw - 1360px) / 2 + 24px)); }
+  .header-brand img { width: 196px; }
+  .header-nav { display: flex; flex: none; align-items: center; gap: 20px; }
+  .header-button, .header-link {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .header-button { padding: 0 18px; border: 1px solid #fff; }
+  .header-link[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  .header-button[aria-current] { background: #fff; color: var(--burgundy); }
+  .header-nav .nav-count { background: var(--lime); color: var(--lime-ink); }
+
+  .screen-home .search-header {
+    display: grid;
+    width: min(1168px, 100%);
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0;
+    margin-inline: auto;
+    padding: 28px 24px 40px;
+  }
+  .screen-home .header-brand img { width: 260px; }
+  .screen-home .header-nav { grid-area: 1 / 2; justify-self: end; }
+  .home-title, .screen-home .search-form { width: min(720px, 100%); max-width: none; grid-column: 1 / -1; margin-inline: auto; }
+  .home-title { margin-block: clamp(48px, 17vh, 150px) 20px; font-size: 36px; line-height: 1.2; }
+  .screen-home .search-input { height: 64px; border-radius: 14px; font-size: 19px; }
+
+  .app-shell:not(.screen-home) > .page { width: min(720px, calc(100% - 48px)); flex: none; margin-block: 24px; padding: 28px 32px 32px; border-radius: 16px; background: #fff; }
+}

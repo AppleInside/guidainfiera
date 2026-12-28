@@ -149,6 +149,11 @@ test('text recording is gated, has no timer, and submit retains keyboard dismiss
   assert.match(hook, /if \(enabled\) recorder\.record/);
   assert.doesNotMatch(hook, /setTimeout|clearTimeout/);
   const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
-  assert.match(app, /analytics\.consent === 'accepted' && !showPersonalList, analytics\.track/);
+  assert.match(app, /useSearchQueryAnalytics\([\s\S]*?analytics\.consent === 'accepted', analytics\.track/);
+  // Actions in "La mia fiera" never confirm a search.
+  const calls = app.match(/recordTextSearch\('result_action'\)/g).length;
+  const guarded = app.match(/if \(onSearchArea\) recordTextSearch\('result_action'\)/g).length;
+  const insideResults = app.slice(app.indexOf('data-testid="results-grid"')).match(/recordTextSearch\('result_action'\)/g)?.length ?? 0;
+  assert.equal(calls, guarded + insideResults);
   assert.match(app, /recordTextSearch\(\);[\s\S]*?searchInputRef\.current\?\.blur\(\)/);
 });
