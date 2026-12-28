@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode, RefObject } from 'react';
-import { ChevronLeft, List, Search, X } from 'lucide-react';
+import { ChevronLeft, List, Menu, Search, X } from 'lucide-react';
 import { PersonalAccountMenu } from '@/components/personal-account-menu';
 import { Link } from '@/lib/router';
 
@@ -96,11 +96,11 @@ export function SearchHeader({
             La mia fiera
             {toVisit > 0 && <span className="nav-count" data-testid="text-personal-count">{toVisit}<span className="sr-only"> da visitare</span></span>}
           </button>
-          <button className="header-link" type="button" aria-current={screen === 'more' ? 'page' : undefined}
-            data-testid="button-menu" onClick={onOpenMore}>Altro</button>
           {isSignedIn
             ? <PersonalAccountMenu />
-            : <Link className="header-link" href="/sign-in" data-testid="link-header-sign-in">Accedi</Link>}
+            : <Link className="header-button" href="/sign-in" data-testid="link-header-sign-in">Accedi</Link>}
+          <button className="header-button is-icon" type="button" aria-label="Altro" title="Altro" aria-current={screen === 'more' ? 'page' : undefined}
+            data-testid="button-menu" onClick={onOpenMore}><Menu size={22} strokeWidth={2.2} aria-hidden="true" /></button>
         </nav>
       )}
       {children}
