@@ -361,7 +361,7 @@ function Home() {
         screen={personalListVisible ? 'personal' : screen}
         desktop={desktop}
         query={query}
-        placeholder={filters.region ? `Cerca in ${filters.region}` : 'Vino, vignaiolo o regione'}
+        placeholder={filters.region ? `Cerca in ${filters.region}` : 'Cerca per vino, vignaiolo o regione'}
         toVisit={toVisit}
         isSignedIn={isSignedIn}
         onQueryChange={handleQueryChange}
