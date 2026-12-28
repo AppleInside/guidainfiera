@@ -122,7 +122,11 @@ h1.home-title { display: grid; align-items: end; }
   transition: opacity .45s ease-out, filter .5s ease-out, transform .65s cubic-bezier(.2, .9, .25, 1);
   transition-delay: calc(.35s + var(--word) * 90ms);
 }
-@media (prefers-reduced-motion: reduce) { .home-phrase, .home-word, .is-current .home-word { transition: none; } }
+/* Reduced motion: nothing moves, the whole phrase fades. */
+@media (prefers-reduced-motion: reduce) {
+  .home-word, .is-past .home-word, .is-current .home-word { filter: none; transform: none; transition: opacity .4s linear; }
+  .is-current .home-word { transition-delay: .4s; }
+}
 
 .explore-button {
   display: flex;

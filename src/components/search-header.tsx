@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode, type RefObject } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { ChevronLeft, List, Menu, Search, X } from 'lucide-react';
 import { HomeTitle } from '@/components/home-title';
 import { PersonalAccountMenu } from '@/components/personal-account-menu';
@@ -32,7 +32,6 @@ export function SearchHeader({
   children?: ReactNode;
 }) {
   const home = screen === 'home';
-  const [focused, setFocused] = useState(false);
   return (
     <header className="hero search-header" ref={headerRef}>
       {!home && !desktop && (
@@ -50,7 +49,7 @@ export function SearchHeader({
           <img src="/guidainfiera-logo-dark.png?v=2" width={1065} height={219} alt="Guida in Fiera, home" />
         </a>
       )}
-      {home && <HomeTitle paused={focused} />}
+      {home && <HomeTitle />}
       <form
         key="search"
         className="search-form"
@@ -66,8 +65,8 @@ export function SearchHeader({
           enterKeyHint="search"
           autoComplete="off"
           value={query}
-          onFocus={() => { setFocused(true); onFocusChange(true); }}
-          onBlur={() => { setFocused(false); onFocusChange(false); }}
+          onFocus={() => onFocusChange(true)}
+          onBlur={() => onFocusChange(false)}
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder={placeholder}
           aria-label="Cerca un vino, un vignaiolo o una regione"
