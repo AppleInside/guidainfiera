@@ -26,5 +26,8 @@ test('the bottom bar reserves the safe area once and pages leave room for it', (
 test('every phone screen starts below the status area', () => {
   assert.match(rule('.search-header'), /padding: calc\(env\(safe-area-inset-top, 0px\) \+/);
   assert.match(rule('.screen-home .search-header'), /padding: calc\(env\(safe-area-inset-top, 0px\) \+/);
-  assert.match(css, /:not\(\.screen-home, \.screen-list\) \{ padding-top: env\(safe-area-inset-top, 0px\); \}/);
+  assert.match(css, /:not\(\.screen-home, \.screen-list\) \{ padding-top: var\(--top-strip\); \}/);
+  const base = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
+  assert.match(base, /--top-strip: calc\(env\(safe-area-inset-top, 0px\) \+ 12px\)/);
+  assert.match(base, /\.top-strip \{ position: fixed;[^}]*height: var\(--top-strip\); background: var\(--surface\)/);
 });

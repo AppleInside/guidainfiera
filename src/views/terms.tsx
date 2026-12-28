@@ -1,6 +1,7 @@
 'use client';
 
 import { ChevronLeft } from 'lucide-react';
+import { TopStrip } from '@/components/top-strip';
 import { Link } from '@/lib/router';
 import '@/components/profile-sync-panel.css';
 
@@ -8,7 +9,7 @@ const contact = 'an.mindmash@gmail.com';
 
 export function TermsPage() {
   return (
-    <main className="document-page"><article className="psp privacy-policy">
+    <main className="document-page"><TopStrip /><article className="psp privacy-policy">
       <div className="psp-top">
         <Link className="back-link" href="/?vista=altro">
           <ChevronLeft size={20} strokeWidth={1.8} aria-hidden="true" />

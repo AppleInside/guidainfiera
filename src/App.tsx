@@ -19,6 +19,7 @@ import { DesktopFilters, OrderSwitch, PhoneFilters } from '@/components/stand-fi
 import { StandDetail } from '@/components/stand-detail';
 import { NoResults, StandResults } from '@/components/stand-results';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { TopStrip } from '@/components/top-strip';
 import { UndoToast } from '@/components/undo-toast';
 import { useAnalyticsConsent } from '@/hooks/use-analytics-consent';
 import { useAppRoute } from '@/hooks/use-app-route';
@@ -353,6 +354,7 @@ function Home() {
 
   return (
     <div data-testid="home-shell" className={`app-shell screen-${listScreen ? 'list' : screen} ${searchFocused ? 'search-focused' : ''} ${consentVisible ? 'has-consent' : ''}`}>
+      {!listScreen && screen !== 'home' && <TopStrip />}
       <SearchHeader
         headerRef={searchViewportRef}
         inputRef={searchInputRef}

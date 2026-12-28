@@ -2,6 +2,7 @@
 
 import { ChevronLeft } from 'lucide-react';
 import { SignInForm, SignUpForm } from '@/components/auth-forms';
+import { TopStrip } from '@/components/top-strip';
 import { Link } from '@/lib/router';
 
 /** Way out of the login/sign-up pages: back to La mia fiera if that is where you came from, otherwise to the guide. */
@@ -21,6 +22,7 @@ export function SignInPage() {
   const destination = admin ? '/admin' : returnToList ? '/la-mia-fiera' : '/profilo';
   return (
     <div className="auth-page">
+      <TopStrip />
       <AuthBackLink />
       <SignInForm destination={destination} allowSignUp={!admin} returnToList={returnToList} />
       <p className="auth-privacy-note">L’account è facoltativo e serve a sincronizzare le tue liste. <Link href="/privacy">Informativa privacy</Link></p>
@@ -32,6 +34,7 @@ export function SignUpPage() {
   const returnToList = new URLSearchParams(window.location.search).get('return') === 'la-mia-fiera';
   return (
     <div className="auth-page">
+      <TopStrip />
       <AuthBackLink />
       <SignUpForm returnToList={returnToList} />
       <p className="auth-privacy-note">Registrandoti richiedi il profilo per sincronizzare le tue liste, non acconsenti alle statistiche. <Link href="/privacy">Informativa privacy</Link></p>

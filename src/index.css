@@ -786,6 +786,10 @@ a { color: inherit; }
 /* A lone card on the last row of a two-column grid takes the full width. */
 @media (min-width: 681px) { .admin-top-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
 
+/* Solid band at the top edge: see top-strip.tsx. Content starts below it. */
+:root { --top-strip: calc(env(safe-area-inset-top, 0px) + 12px); }
+.top-strip { position: fixed; z-index: 20; inset: 0 0 auto; height: var(--top-strip); background: var(--surface); }
+
 /* Login, privacy, terms: light pages without the bottom bar. */
 .auth-page {
   display: grid;
@@ -795,7 +799,7 @@ a { color: inherit; }
   align-items: center;
   gap: 16px;
   min-height: 100dvh;
-  padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 20px);
+  padding: calc(var(--top-strip) + 4px) 16px calc(env(safe-area-inset-bottom, 0px) + 20px);
   background: var(--surface);
 }
 .back-link {
@@ -816,4 +820,4 @@ a { color: inherit; }
 }
 .auth-privacy-note { margin: 0; padding: 0 12px; color: var(--muted); font-size: 13px; line-height: 1.5; text-align: center; }
 .auth-privacy-note a { color: var(--burgundy); text-decoration: underline; }
-.document-page { min-height: 100dvh; padding: env(safe-area-inset-top, 0px) 16px 0; background: var(--surface); }
+.document-page { min-height: 100dvh; padding: calc(var(--top-strip) + 4px) 16px 0; background: var(--surface); }
