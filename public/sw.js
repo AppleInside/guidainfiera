@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fivi-pwa-shell-v1';
+const CACHE_NAME = 'fivi-pwa-shell-v2';
 const cachePrefix = 'fivi-pwa-shell-';
 const appShellUrl = new URL('./', self.registration.scope).href;
 const appScopePath = new URL(self.registration.scope).pathname;

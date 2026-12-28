@@ -49,7 +49,7 @@ Compila `.env.local` con i valori del progetto Supabase (vedi [Variabili d'ambie
 | `npm run dev` | Server di sviluppo |
 | `npm run build` / `npm start` | Build di produzione e avvio |
 | `npm run typecheck` | Controllo dei tipi TypeScript |
-| `npm test` | Test (`node --test`). 47 su 48 passano: quello su "guide, consent and installation prompts" falliva già nel progetto Replit originale |
+| `npm test` | Test (`node --test`) |
 | `npm run db:push` | Applica al database lo schema in `src/server/db/schema` |
 
 ## Variabili d'ambiente

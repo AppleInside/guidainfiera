@@ -33,7 +33,6 @@ import { describePersonalLists, findStand, findWine, producerDirectory, standInd
 import {
   analyticsEntityId, producerKey, stableId, wineKey, type Producer, type WineRecord,
 } from '@/lib/catalog-model';
-import { hasSeenIntroGuide, markIntroGuideSeen } from '@/lib/intro-preference';
 import { sendJourneyEvent, setJourneySearchContext } from '@/lib/journey-tracking';
 import { describeRemoval, rateProducer, rateWine, restoreItem, toggleItem, type PersonalGroup, type Removal } from '@/lib/personal-actions';
 import { loadPersonalStore } from '@/lib/personal-store';
@@ -92,14 +91,17 @@ function Home() {
   const personalStoreRef = personalSync.storeRef;
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const [searchFocused, setSearchFocused] = useState(false);
-  const [introOpen, setIntroOpen] = useState(() => !registrationComplete && !hasSeenIntroGuide());
+  const [introOpen, setIntroOpen] = useState(false);
   const [installOpen, setInstallOpen] = useState(false);
-  const installed = useIsInstalled();
   const [surveyOpen, setSurveyOpen] = useState(false);
+  const installed = useIsInstalled();
   const analytics = useAnalyticsConsent();
   // "Preferenze statistiche" shows the panel on any screen; otherwise it waits on the home.
   const [consentRequested, setConsentRequested] = useState(false);
   const reopenConsent = () => { analytics.reopen(); setConsentRequested(true); };
+  // First visit: this is the only thing that appears by itself, and never over something else.
+  const consentVisible = analytics.consent === null && (screen === 'home' || consentRequested)
+    && !registrationComplete && !introOpen && !installOpen && !surveyOpen;
   const chooseConsent = (choice: 'accepted' | 'rejected') => { analytics.choose(choice); setConsentRequested(false); };
   const personal = personalStore.state;
   const toVisit = personal.favorites.filter((key) => producerDirectory.has(key) && !personal.visited.includes(key)).length;
@@ -350,7 +352,7 @@ function Home() {
   const currentSection: NavSection = area === 'personal' ? 'personal' : area === 'profile' || screen === 'more' ? 'more' : 'search';
 
   return (
-    <div data-testid="home-shell" className={`app-shell screen-${listScreen ? 'list' : screen} ${searchFocused ? 'search-focused' : ''}`}>
+    <div data-testid="home-shell" className={`app-shell screen-${listScreen ? 'list' : screen} ${searchFocused ? 'search-focused' : ''} ${consentVisible ? 'has-consent' : ''}`}>
       <SearchHeader
         headerRef={searchViewportRef}
         inputRef={searchInputRef}
@@ -481,7 +483,7 @@ function Home() {
         </DialogContent>
       </Dialog>
       <AnalyticsConsentBanner
-        visible={analytics.consent === null && !introOpen && !registrationComplete && (screen === 'home' || consentRequested)}
+        visible={consentVisible}
         onAccept={() => chooseConsent('accepted')}
         onReject={() => chooseConsent('rejected')}
       />
@@ -490,10 +492,7 @@ function Home() {
         onOpenConsent={() => { setSurveyOpen(false); reopenConsent(); }} />
       <IntroGuide
         open={introOpen}
-        onFinish={() => {
-          markIntroGuideSeen();
-          setIntroOpen(false);
-        }}
+        onFinish={() => setIntroOpen(false)}
       />
       <PwaInstallPrompt open={installOpen} onOpenChange={setInstallOpen} />
     </div>

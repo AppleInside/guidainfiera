@@ -16,7 +16,7 @@ const Stars = () => (
 const steps: { title: string; text: string; art: ReactNode }[] = [
   {
     title: 'Trova vino, vignaiolo o regione',
-    text: 'Scrivi un nome: i vini che corrispondono alla ricerca compaiono per primi in ogni banco.',
+    text: 'Scrivi un nome, oppure esplora tutti gli espositori e filtra per regione, padiglione o tipo di vino.',
     art: (
       <div className="ig-mini">
         <div className="ig-field">
@@ -30,7 +30,7 @@ const steps: { title: string; text: string; art: ReactNode }[] = [
   },
   {
     title: 'Sai subito dove andare',
-    text: 'Ogni banco indica padiglione, corsia e stand: segui il percorso senza girare a vuoto.',
+    text: 'Ogni banco indica padiglione, corsia e stand. Con l’ordine “Padiglione” segui il percorso senza girare a vuoto.',
     art: (
       <div className="ig-mini">
         <div className="ig-row">
@@ -47,7 +47,7 @@ const steps: { title: string; text: string; art: ReactNode }[] = [
   },
   {
     title: 'La mia fiera',
-    text: 'Segna Visitati, Preferiti e Assaggiati, dai le stelle ai vini e dai Preferiti riapri la ricerca con la lente.',
+    text: 'Salva i banchi con il cuore, segna visite e assaggi e, se vuoi, dai un voto. Tra i Preferiti vedi quali ti restano da visitare.',
     art: (
       <div className="ig-mini">
         <div className="ig-lists">
@@ -57,14 +57,14 @@ const steps: { title: string; text: string; art: ReactNode }[] = [
         </div>
         <div className="ig-row">
           <span><b>Voto al vino</b><Stars /></span>
-          <span className="ig-icon-btn"><Search size={15} /></span>
+          <span className="ig-icon-btn"><Heart size={15} /></span>
         </div>
       </div>
     ),
   },
   {
     title: 'Condividi su WhatsApp',
-    text: 'Visitati, Preferiti e Assaggiati si inviano separatamente, ognuno con il suo pulsante.',
+    text: 'Preferiti, Visitati e Assaggiati si inviano separatamente: apri la lista e tocca il pulsante in fondo.',
     art: (
       <div className="ig-mini ig-share-row">
         {['Visitati', 'Preferiti', 'Assaggiati'].map((n) => (
@@ -93,7 +93,7 @@ export function IntroGuide({ open, onFinish }: IntroGuideProps) {
             <div className="ig-dots" aria-hidden="true">
               {steps.map((_, i) => <span key={i} className={`ig-dot ${i === step ? 'on' : ''}`} />)}
             </div>
-            <button type="button" className="ig-skip" onClick={onFinish} data-testid="button-intro-skip">Salta</button>
+            <button type="button" className="ig-skip" onClick={onFinish} data-testid="button-intro-skip">Chiudi</button>
           </div>
           <div key={step} className="ig-step">
             <div className="ig-stage" aria-hidden="true">{s.art}</div>
@@ -103,7 +103,7 @@ export function IntroGuide({ open, onFinish }: IntroGuideProps) {
           <div className="ig-nav">
             <button type="button" className="ig-btn" disabled={step === 0} onClick={() => setStep((v) => v - 1)} data-testid="button-intro-back">Indietro</button>
             {last ? (
-              <button type="button" className="ig-btn primary grow" onClick={onFinish} data-testid="button-intro-start">Inizia</button>
+              <button type="button" className="ig-btn primary grow" onClick={onFinish} data-testid="button-intro-start">Ho capito</button>
             ) : (
               <button type="button" className="ig-btn primary grow" onClick={() => setStep((v) => v + 1)} data-testid="button-intro-next">Avanti</button>
             )}
