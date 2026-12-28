@@ -30,7 +30,7 @@ export function OrderSwitch({ order, onOrder }: OrderProps) {
 }
 
 /** Label, current value and the control that covers the whole box. */
-function FilterField({ label, value, active, children }: { label: string; value: string; active: boolean; children: ReactNode }) {
+export function FilterField({ label, value, active, children }: { label: string; value: string; active: boolean; children?: ReactNode }) {
   return (
     <div className={`filter-field ${active ? 'is-active' : ''}`}>
       <span className="filter-field-label" aria-hidden="true">{label}<ChevronDown size={16} strokeWidth={2.4} /></span>

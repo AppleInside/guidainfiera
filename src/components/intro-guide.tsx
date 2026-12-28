@@ -2,78 +2,91 @@
 
 import { type ReactNode, useEffect, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { Heart, MapPin, Search, Share2, Star } from 'lucide-react';
+import { Check, Heart, Search } from 'lucide-react';
+import { FilterField, OrderSwitch } from '@/components/stand-filters';
+import { StandSign } from '@/components/stand-sign';
+import { StarRating } from '@/components/star-rating';
+import './stand.css';
+import './personal-list.css';
 import './intro-guide.css';
 
 type IntroGuideProps = { open: boolean; onFinish: () => void };
 
-const Stars = () => (
-  <span className="ig-stars">
-    {[0, 1, 2, 3, 4].map((i) => <Star key={i} size={14} fill="currentColor" strokeWidth={1.5} />)}
-  </span>
-);
+const nothing = () => {};
+const example = { region: '', province: '', city: '', name: '', pavilion: '30', aisle: 'E', stand: '48', site: '', wineCount: '' };
 
+// The pictures are made with the app's own components, so they always look like the real screens.
+// The stage is inert: nothing in it can be touched, focused or read aloud.
 const steps: { title: string; text: string; art: ReactNode }[] = [
   {
-    title: 'Trova vino, vignaiolo o regione',
-    text: 'Scrivi un nome, oppure esplora tutti gli espositori e filtra per regione, padiglione o tipo di vino.',
+    title: 'Cerca o esplora',
+    text: 'Scrivi un vino, un vignaiolo o una regione, oppure esplora tutti gli espositori. Poi scegli regione, padiglione e tipo di vino.',
     art: (
-      <div className="ig-mini">
-        <div className="ig-field">
-          <Search size={16} />
-          <span className="ig-type">Pinot bianco</span>
+      <>
+        <div className="ig-field"><Search size={19} strokeWidth={2.1} />Lambrusco</div>
+        <div className="filter-fields">
+          <FilterField label="Regione" value="Tutte" active={false} />
+          <FilterField label="Padiglione" value="Tutti" active={false} />
+          <FilterField label="Tipo" value="Rosso" active />
         </div>
-        <div className="ig-row hit"><span><b>Pinot bianco</b><small>Vino bianco</small></span></div>
-        <div className="ig-row dim"><span><b>Rosso</b><small>Vino rosso</small></span></div>
-      </div>
+      </>
     ),
   },
   {
     title: 'Sai subito dove andare',
-    text: 'Ogni banco indica padiglione, corsia e stand. Con l’ordine “Padiglione” segui il percorso senza girare a vuoto.',
+    text: 'Ogni banco mostra padiglione, corsia e stand. Con l’ordine “Padiglione” segui il percorso; aprendo il banco trovi la scheda con i vini.',
     art: (
-      <div className="ig-mini">
-        <div className="ig-row">
-          <span className="ig-pin"><MapPin size={26} /></span>
-          <div className="ig-path">
-            <span className="ig-chip">Padiglione</span><span>›</span>
-            <span className="ig-chip">Corsia</span><span>›</span>
-            <span className="ig-chip last">Stand</span>
-          </div>
+      <>
+        <div className="ig-order"><OrderSwitch order="padiglione" onOrder={nothing} /></div>
+        <div className="stand-row">
+          <span className="stand-row-open">
+            <StandSign producer={example} />
+            <span className="stand-row-copy">
+              <span className="stand-row-name">Il tuo vignaiolo</span>
+              <span className="stand-row-place">Città e regione</span>
+              <span className="stand-row-wines">2 vini trovati</span>
+            </span>
+          </span>
+          <span className="heart-button"><Heart size={24} strokeWidth={2} /></span>
         </div>
-        <div className="ig-row"><span><b>Il tuo vignaiolo</b><small>Posizione sempre sulla scheda</small></span><span className="ig-badge"><small>Stand</small><strong>?</strong></span></div>
-      </div>
+      </>
     ),
   },
   {
-    title: 'La mia fiera',
-    text: 'Salva i banchi con il cuore, segna visite e assaggi e, se vuoi, dai un voto. Tra i Preferiti vedi quali ti restano da visitare.',
+    title: 'Salva, visita, assaggia',
+    text: 'Nella scheda salvi il banco, segni la visita e i vini assaggiati. Il voto con le stelle è facoltativo.',
     art: (
-      <div className="ig-mini">
-        <div className="ig-lists">
-          <div className="ig-list">Visitati</div>
-          <div className="ig-list"><Heart size={11} style={{ display: 'inline', marginRight: 3 }} />Preferiti</div>
-          <div className="ig-list">Assaggiati</div>
+      <>
+        <div className="stand-actions">
+          <button type="button" aria-pressed="true"><Heart className="heart" size={21} />Salvato</button>
+          <button type="button" aria-pressed="false"><Check size={21} strokeWidth={2.4} />Segna visita</button>
         </div>
-        <div className="ig-row">
-          <span><b>Voto al vino</b><Stars /></span>
-          <span className="ig-icon-btn"><Heart size={15} /></span>
+        <div className="ig-wine">
+          <div className="wine-line">
+            <div><span className="wine-title">Un vino</span><span className="wine-facts">Rosso</span></div>
+            <button className="taste-button" type="button" aria-pressed="true">Assaggiato</button>
+          </div>
+          <div className="wine-vote"><span>Il tuo voto</span><StarRating rating={4} label="" testId="guide-star" onRate={nothing} /></div>
         </div>
-      </div>
+      </>
     ),
   },
   {
-    title: 'Condividi su WhatsApp',
-    text: 'Preferiti, Visitati e Assaggiati si inviano separatamente: apri la lista e tocca il pulsante in fondo.',
+    title: 'Ritrova tutto in La mia fiera',
+    text: 'Preferiti, Visitati e Assaggiati sono divisi per padiglione. Vedi chi ti resta da visitare e invii ogni lista su WhatsApp.',
     art: (
-      <div className="ig-mini ig-share-row">
-        {['Visitati', 'Preferiti', 'Assaggiati'].map((n) => (
-          <div className="ig-row" key={n}>
-            <b>{n}</b>
-            <span className="ig-icon-btn wa pulse"><Share2 size={15} /></span>
-          </div>
-        ))}
-      </div>
+      <>
+        <div className="personal-tabs">
+          <button type="button" aria-pressed="true">Preferiti <span>6</span></button>
+          <button type="button" aria-pressed="false">Visitati <span>2</span></button>
+          <button type="button" aria-pressed="false">Assaggiati <span>3</span></button>
+        </div>
+        <div className="personal-progress">
+          <strong>Visitati 2 su 6</strong>
+          <span className="personal-progress-bar"><span style={{ width: '33%' }} /></span>
+        </div>
+        <span className="wide-button">Invia i preferiti su WhatsApp</span>
+      </>
     ),
   },
 ];
@@ -96,7 +109,7 @@ export function IntroGuide({ open, onFinish }: IntroGuideProps) {
             <button type="button" className="ig-skip" onClick={onFinish} data-testid="button-intro-skip">Chiudi</button>
           </div>
           <div key={step} className="ig-step">
-            <div className="ig-stage" aria-hidden="true">{s.art}</div>
+            <div className="ig-stage" inert>{s.art}</div>
             <Dialog.Title className="ig-title">{s.title}</Dialog.Title>
             <Dialog.Description className="ig-desc">{s.text}</Dialog.Description>
           </div>
