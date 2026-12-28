@@ -15,6 +15,7 @@ import {
   Globe,
   Heart,
   Info,
+  Mail,
   MapPin,
   MessageSquareText,
   Send,
@@ -51,6 +52,7 @@ import { useAnalyticsConsent } from '@/hooks/use-analytics-consent';
 import { useSearchQueryAnalytics } from '@/hooks/use-search-query-analytics';
 import { useSearchViewport } from '@/hooks/use-search-viewport';
 import dataset from '@/data/catalogo.json';
+import { producerLink } from '@/lib/producer-site';
 import { matchingWinesFirst, normalizeWineQuery, wineMatchesQuery } from '@/lib/wine-search';
 import { hasSubmittedFeedback, markFeedbackSubmitted } from '@/lib/feedback-preference';
 import { sendJourneyEvent, setJourneySearchContext } from '@/lib/journey-tracking';
@@ -1171,6 +1173,7 @@ function ProducerCard({
   const cardRef = useRef<HTMLElement | null>(null);
   const cardId = stableId(producerKey(producer));
   const winesId = `wines-${cardId}`;
+  const link = producerLink(producer.site);
   const normalizedSearchQuery = normalizeWineQuery(searchQuery);
   const orderedWines = useMemo(
     () => matchingWinesFirst(producerWines, normalizedSearchQuery),
@@ -1270,10 +1273,11 @@ function ProducerCard({
               aria-expanded={isExpanded} aria-controls={winesId}>{producer.name}</button>
           </h3>
           <p className="place"><MapPin size={12} strokeWidth={1.8} aria-hidden="true" /> {producer.city}, {producer.province} · {producer.region}</p>
-          {producer.site && (
-            <a className="site-link" href={producer.site} onClick={onWebsiteClick} target="_blank" rel="noreferrer" data-testid={`link-producer-site-${cardId}`}>
-              <Globe size={14} aria-hidden="true" />
-              Sito web <ExternalLink size={11} aria-hidden="true" />
+          {link && (
+            <a className="site-link" href={link.href} onClick={link.kind === 'site' ? onWebsiteClick : undefined} target={link.kind === 'site' ? '_blank' : undefined} rel="noreferrer" data-testid={`link-producer-site-${cardId}`}>
+              {link.kind === 'site'
+                ? <><Globe size={14} aria-hidden="true" /> Sito web <ExternalLink size={11} aria-hidden="true" /></>
+                : <><Mail size={14} aria-hidden="true" /> Email</>}
             </a>
           )}
         </div>
