@@ -12,8 +12,8 @@ const labels = number(wines.length);
 const phrases = [
   'Cerca un vino, un vignaiolo o una regione',
   `Cerca tra ${stands} banchi, scegli tra ${labels} vini`,
-  'Organizza la tua visita',
-  'Salva i vini che preferisci',
+  'Segna i banchi da non perdere',
+  'Dai un voto ai vini che assaggi',
   'Condividi con gli amici i tuoi vini preferiti',
 ];
 const phraseTime = 4500;
